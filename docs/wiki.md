@@ -198,7 +198,7 @@ Project conversations use the selected project directory. Ordinary conversations
 
 ## 4. Preferences → AI configuration
 
-AI configuration has five tabs: **提供商与模型** (providers and models), **MCP 管理** (MCP), **联网搜索管理** (web search), **提供商目录** (provider catalog), and **模型目录** (model catalog).
+AI configuration has six tabs: **提供商与模型** (providers and models), **MCP 管理** (MCP), **联网搜索管理** (web search), **提供商目录** (provider catalog), **模型目录** (model catalog), and **Skill 管理** (skills).
 
 ### 4.1 Providers and models
 
@@ -299,6 +299,14 @@ The models.dev provider catalog (`api.json`), keeping only providers with an API
 ![Model catalog before the first sync](../images/app/model-catalog.jpg)
 
 The models.dev model catalog (`models.json`), deduplicated by model and sorted by release date newest first. Searchable by model name, identifier, provider, family, or description; columns: model (name + identifier + description), provider, context, max output, input modalities (text / image / pdf / audio / video), capabilities (推理 / Tool / 视觉 / JSON), and a “查看” (view) action. The detail drawer shows provider, family, release date, last update, context window, max output, input modalities, and the four capabilities. Reload and sync-now buttons are in the header as well.
+
+### 4.6 Skills
+
+Open **AI configuration → Skill 管理** for the two user-level sources. In `~/.kaguya/skills/` you can create, import, preview, enable, disable, and delete skills. Shared skills in `~/.agents/skills/` can be previewed, enabled or disabled in Kaguya, and copied to the user directory or a registered project. Copies include the package resources.
+
+In a selected project, open **项目 Skill** from the chat header to manage `.skill/` and `.Skill/` in the project root, including before sending the first message. Each package is an immediate subdirectory containing `SKILL.md`. Skills are disabled by default and changes apply from the next turn. Project chats take the first valid enabled match in this order: `.skill/`, `.Skill/`, Kaguya user, then shared. Ordinary chats use the last two sources.
+
+Models with tool calling see available names and descriptions first. Loading instructions and reading package text resources follow the existing approval mode. You can also choose a skill in the composer via **本轮 Skill** for just that turn. Skill instructions and resources read through the dedicated tools stay in the current model context, and history records the loading activity.
 
 ## 5. Preferences → System configuration
 
