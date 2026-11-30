@@ -22,6 +22,7 @@ import (
 	"github.com/lyonmu/kaguya/internal/ent/kaguyamodelsinfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproject"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproviderinfo"
+	"github.com/lyonmu/kaguya/internal/ent/kaguyaskillstate"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyasysteminfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyataskusage"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyatitlejob"
@@ -1674,6 +1675,32 @@ func init() {
 			return nil
 		}
 	}()
+	kaguyaskillstateFields := schema.KaguyaSkillState{}.Fields()
+	_ = kaguyaskillstateFields
+	// kaguyaskillstateDescProjectID is the schema descriptor for project_id field.
+	kaguyaskillstateDescProjectID := kaguyaskillstateFields[2].Descriptor()
+	// kaguyaskillstate.DefaultProjectID holds the default value on creation for the project_id field.
+	kaguyaskillstate.DefaultProjectID = kaguyaskillstateDescProjectID.Default.(string)
+	// kaguyaskillstate.ProjectIDValidator is a validator for the "project_id" field. It is called by the builders before save.
+	kaguyaskillstate.ProjectIDValidator = kaguyaskillstateDescProjectID.Validators[0].(func(string) error)
+	// kaguyaskillstateDescWorkspaceKey is the schema descriptor for workspace_key field.
+	kaguyaskillstateDescWorkspaceKey := kaguyaskillstateFields[3].Descriptor()
+	// kaguyaskillstate.DefaultWorkspaceKey holds the default value on creation for the workspace_key field.
+	kaguyaskillstate.DefaultWorkspaceKey = kaguyaskillstateDescWorkspaceKey.Default.(string)
+	// kaguyaskillstate.WorkspaceKeyValidator is a validator for the "workspace_key" field. It is called by the builders before save.
+	kaguyaskillstate.WorkspaceKeyValidator = kaguyaskillstateDescWorkspaceKey.Validators[0].(func(string) error)
+	// kaguyaskillstateDescRelativeDir is the schema descriptor for relative_dir field.
+	kaguyaskillstateDescRelativeDir := kaguyaskillstateFields[4].Descriptor()
+	// kaguyaskillstate.RelativeDirValidator is a validator for the "relative_dir" field. It is called by the builders before save.
+	kaguyaskillstate.RelativeDirValidator = kaguyaskillstateDescRelativeDir.Validators[0].(func(string) error)
+	// kaguyaskillstateDescEnabled is the schema descriptor for enabled field.
+	kaguyaskillstateDescEnabled := kaguyaskillstateFields[5].Descriptor()
+	// kaguyaskillstate.DefaultEnabled holds the default value on creation for the enabled field.
+	kaguyaskillstate.DefaultEnabled = kaguyaskillstateDescEnabled.Default.(bool)
+	// kaguyaskillstateDescID is the schema descriptor for id field.
+	kaguyaskillstateDescID := kaguyaskillstateFields[0].Descriptor()
+	// kaguyaskillstate.IDValidator is a validator for the "id" field. It is called by the builders before save.
+	kaguyaskillstate.IDValidator = kaguyaskillstateDescID.Validators[0].(func(string) error)
 	kaguyasysteminfoMixin := schema.KaguyaSystemInfo{}.Mixin()
 	kaguyasysteminfoMixinHooks0 := kaguyasysteminfoMixin[0].Hooks()
 	kaguyasysteminfo.Hooks[0] = kaguyasysteminfoMixinHooks0[0]

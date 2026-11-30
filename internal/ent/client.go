@@ -31,6 +31,7 @@ import (
 	"github.com/lyonmu/kaguya/internal/ent/kaguyamodelsinfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproject"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproviderinfo"
+	"github.com/lyonmu/kaguya/internal/ent/kaguyaskillstate"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyasysteminfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyataskusage"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyatitlejob"
@@ -75,6 +76,8 @@ type Client struct {
 	KaguyaProject *KaguyaProjectClient
 	// KaguyaProviderInfo is the client for interacting with the KaguyaProviderInfo builders.
 	KaguyaProviderInfo *KaguyaProviderInfoClient
+	// KaguyaSkillState is the client for interacting with the KaguyaSkillState builders.
+	KaguyaSkillState *KaguyaSkillStateClient
 	// KaguyaSystemInfo is the client for interacting with the KaguyaSystemInfo builders.
 	KaguyaSystemInfo *KaguyaSystemInfoClient
 	// KaguyaTaskUsage is the client for interacting with the KaguyaTaskUsage builders.
@@ -108,6 +111,7 @@ func (c *Client) init() {
 	c.KaguyaModelsInfo = NewKaguyaModelsInfoClient(c.config)
 	c.KaguyaProject = NewKaguyaProjectClient(c.config)
 	c.KaguyaProviderInfo = NewKaguyaProviderInfoClient(c.config)
+	c.KaguyaSkillState = NewKaguyaSkillStateClient(c.config)
 	c.KaguyaSystemInfo = NewKaguyaSystemInfoClient(c.config)
 	c.KaguyaTaskUsage = NewKaguyaTaskUsageClient(c.config)
 	c.KaguyaTitleJob = NewKaguyaTitleJobClient(c.config)
@@ -219,6 +223,7 @@ func (c *Client) Tx(ctx context.Context) (*Tx, error) {
 		KaguyaModelsInfo:      NewKaguyaModelsInfoClient(cfg),
 		KaguyaProject:         NewKaguyaProjectClient(cfg),
 		KaguyaProviderInfo:    NewKaguyaProviderInfoClient(cfg),
+		KaguyaSkillState:      NewKaguyaSkillStateClient(cfg),
 		KaguyaSystemInfo:      NewKaguyaSystemInfoClient(cfg),
 		KaguyaTaskUsage:       NewKaguyaTaskUsageClient(cfg),
 		KaguyaTitleJob:        NewKaguyaTitleJobClient(cfg),
@@ -257,6 +262,7 @@ func (c *Client) BeginTx(ctx context.Context, opts *sql.TxOptions) (*Tx, error) 
 		KaguyaModelsInfo:      NewKaguyaModelsInfoClient(cfg),
 		KaguyaProject:         NewKaguyaProjectClient(cfg),
 		KaguyaProviderInfo:    NewKaguyaProviderInfoClient(cfg),
+		KaguyaSkillState:      NewKaguyaSkillStateClient(cfg),
 		KaguyaSystemInfo:      NewKaguyaSystemInfoClient(cfg),
 		KaguyaTaskUsage:       NewKaguyaTaskUsageClient(cfg),
 		KaguyaTitleJob:        NewKaguyaTitleJobClient(cfg),
@@ -293,8 +299,8 @@ func (c *Client) Use(hooks ...Hook) {
 		c.KaguyaMCPServer, c.KaguyaMemoryAttempt, c.KaguyaMemoryEvidence,
 		c.KaguyaMemoryJob, c.KaguyaMemoryLink, c.KaguyaMemoryPage,
 		c.KaguyaMemoryRevision, c.KaguyaMemorySearchDoc, c.KaguyaMemorySource,
-		c.KaguyaModelsInfo, c.KaguyaProject, c.KaguyaProviderInfo, c.KaguyaSystemInfo,
-		c.KaguyaTaskUsage, c.KaguyaTitleJob,
+		c.KaguyaModelsInfo, c.KaguyaProject, c.KaguyaProviderInfo, c.KaguyaSkillState,
+		c.KaguyaSystemInfo, c.KaguyaTaskUsage, c.KaguyaTitleJob,
 	} {
 		n.Use(hooks...)
 	}
@@ -308,8 +314,8 @@ func (c *Client) Intercept(interceptors ...Interceptor) {
 		c.KaguyaMCPServer, c.KaguyaMemoryAttempt, c.KaguyaMemoryEvidence,
 		c.KaguyaMemoryJob, c.KaguyaMemoryLink, c.KaguyaMemoryPage,
 		c.KaguyaMemoryRevision, c.KaguyaMemorySearchDoc, c.KaguyaMemorySource,
-		c.KaguyaModelsInfo, c.KaguyaProject, c.KaguyaProviderInfo, c.KaguyaSystemInfo,
-		c.KaguyaTaskUsage, c.KaguyaTitleJob,
+		c.KaguyaModelsInfo, c.KaguyaProject, c.KaguyaProviderInfo, c.KaguyaSkillState,
+		c.KaguyaSystemInfo, c.KaguyaTaskUsage, c.KaguyaTitleJob,
 	} {
 		n.Intercept(interceptors...)
 	}
@@ -350,6 +356,8 @@ func (c *Client) Mutate(ctx context.Context, m Mutation) (Value, error) {
 		return c.KaguyaProject.mutate(ctx, m)
 	case *KaguyaProviderInfoMutation:
 		return c.KaguyaProviderInfo.mutate(ctx, m)
+	case *KaguyaSkillStateMutation:
+		return c.KaguyaSkillState.mutate(ctx, m)
 	case *KaguyaSystemInfoMutation:
 		return c.KaguyaSystemInfo.mutate(ctx, m)
 	case *KaguyaTaskUsageMutation:
@@ -2648,6 +2656,139 @@ func (c *KaguyaProviderInfoClient) mutate(ctx context.Context, m *KaguyaProvider
 	}
 }
 
+// KaguyaSkillStateClient is a client for the KaguyaSkillState schema.
+type KaguyaSkillStateClient struct {
+	config
+}
+
+// NewKaguyaSkillStateClient returns a client for the KaguyaSkillState from the given config.
+func NewKaguyaSkillStateClient(c config) *KaguyaSkillStateClient {
+	return &KaguyaSkillStateClient{config: c}
+}
+
+// Use adds a list of mutation hooks to the hooks stack.
+// A call to `Use(f, g, h)` equals to `kaguyaskillstate.Hooks(f(g(h())))`.
+func (c *KaguyaSkillStateClient) Use(hooks ...Hook) {
+	c.hooks.KaguyaSkillState = append(c.hooks.KaguyaSkillState, hooks...)
+}
+
+// Intercept adds a list of query interceptors to the interceptors stack.
+// A call to `Intercept(f, g, h)` equals to `kaguyaskillstate.Intercept(f(g(h())))`.
+func (c *KaguyaSkillStateClient) Intercept(interceptors ...Interceptor) {
+	c.inters.KaguyaSkillState = append(c.inters.KaguyaSkillState, interceptors...)
+}
+
+// Create returns a builder for creating a KaguyaSkillState entity.
+func (c *KaguyaSkillStateClient) Create() *KaguyaSkillStateCreate {
+	mutation := newKaguyaSkillStateMutation(c.config, OpCreate)
+	return &KaguyaSkillStateCreate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// CreateBulk returns a builder for creating a bulk of KaguyaSkillState entities.
+func (c *KaguyaSkillStateClient) CreateBulk(builders ...*KaguyaSkillStateCreate) *KaguyaSkillStateCreateBulk {
+	return &KaguyaSkillStateCreateBulk{config: c.config, builders: builders}
+}
+
+// MapCreateBulk creates a bulk creation builder from the given slice. For each item in the slice, the function creates
+// a builder and applies setFunc on it.
+func (c *KaguyaSkillStateClient) MapCreateBulk(slice any, setFunc func(*KaguyaSkillStateCreate, int)) *KaguyaSkillStateCreateBulk {
+	rv := reflect.ValueOf(slice)
+	if rv.Kind() != reflect.Slice {
+		return &KaguyaSkillStateCreateBulk{err: fmt.Errorf("calling to KaguyaSkillStateClient.MapCreateBulk with wrong type %T, need slice", slice)}
+	}
+	builders := make([]*KaguyaSkillStateCreate, rv.Len())
+	for i := 0; i < rv.Len(); i++ {
+		builders[i] = c.Create()
+		setFunc(builders[i], i)
+	}
+	return &KaguyaSkillStateCreateBulk{config: c.config, builders: builders}
+}
+
+// Update returns an update builder for KaguyaSkillState.
+func (c *KaguyaSkillStateClient) Update() *KaguyaSkillStateUpdate {
+	mutation := newKaguyaSkillStateMutation(c.config, OpUpdate)
+	return &KaguyaSkillStateUpdate{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOne returns an update builder for the given entity.
+func (c *KaguyaSkillStateClient) UpdateOne(_m *KaguyaSkillState) *KaguyaSkillStateUpdateOne {
+	mutation := newKaguyaSkillStateMutation(c.config, OpUpdateOne, withKaguyaSkillState(_m))
+	return &KaguyaSkillStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// UpdateOneID returns an update builder for the given id.
+func (c *KaguyaSkillStateClient) UpdateOneID(id string) *KaguyaSkillStateUpdateOne {
+	mutation := newKaguyaSkillStateMutation(c.config, OpUpdateOne, withKaguyaSkillStateID(id))
+	return &KaguyaSkillStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// Delete returns a delete builder for KaguyaSkillState.
+func (c *KaguyaSkillStateClient) Delete() *KaguyaSkillStateDelete {
+	mutation := newKaguyaSkillStateMutation(c.config, OpDelete)
+	return &KaguyaSkillStateDelete{config: c.config, hooks: c.Hooks(), mutation: mutation}
+}
+
+// DeleteOne returns a builder for deleting the given entity.
+func (c *KaguyaSkillStateClient) DeleteOne(_m *KaguyaSkillState) *KaguyaSkillStateDeleteOne {
+	return c.DeleteOneID(_m.ID)
+}
+
+// DeleteOneID returns a builder for deleting the given entity by its id.
+func (c *KaguyaSkillStateClient) DeleteOneID(id string) *KaguyaSkillStateDeleteOne {
+	builder := c.Delete().Where(kaguyaskillstate.ID(id))
+	builder.mutation.id = &id
+	builder.mutation.op = OpDeleteOne
+	return &KaguyaSkillStateDeleteOne{builder}
+}
+
+// Query returns a query builder for KaguyaSkillState.
+func (c *KaguyaSkillStateClient) Query() *KaguyaSkillStateQuery {
+	return &KaguyaSkillStateQuery{
+		config: c.config,
+		ctx:    &QueryContext{Type: TypeKaguyaSkillState},
+		inters: c.Interceptors(),
+	}
+}
+
+// Get returns a KaguyaSkillState entity by its id.
+func (c *KaguyaSkillStateClient) Get(ctx context.Context, id string) (*KaguyaSkillState, error) {
+	return c.Query().Where(kaguyaskillstate.ID(id)).Only(ctx)
+}
+
+// GetX is like Get, but panics if an error occurs.
+func (c *KaguyaSkillStateClient) GetX(ctx context.Context, id string) *KaguyaSkillState {
+	obj, err := c.Get(ctx, id)
+	if err != nil {
+		panic(err)
+	}
+	return obj
+}
+
+// Hooks returns the client hooks.
+func (c *KaguyaSkillStateClient) Hooks() []Hook {
+	return c.hooks.KaguyaSkillState
+}
+
+// Interceptors returns the client interceptors.
+func (c *KaguyaSkillStateClient) Interceptors() []Interceptor {
+	return c.inters.KaguyaSkillState
+}
+
+func (c *KaguyaSkillStateClient) mutate(ctx context.Context, m *KaguyaSkillStateMutation) (Value, error) {
+	switch m.Op() {
+	case OpCreate:
+		return (&KaguyaSkillStateCreate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdate:
+		return (&KaguyaSkillStateUpdate{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpUpdateOne:
+		return (&KaguyaSkillStateUpdateOne{config: c.config, hooks: c.Hooks(), mutation: m}).Save(ctx)
+	case OpDelete, OpDeleteOne:
+		return (&KaguyaSkillStateDelete{config: c.config, hooks: c.Hooks(), mutation: m}).Exec(ctx)
+	default:
+		return nil, fmt.Errorf("ent: unknown KaguyaSkillState mutation op: %q", m.Op())
+	}
+}
+
 // KaguyaSystemInfoClient is a client for the KaguyaSystemInfo schema.
 type KaguyaSystemInfoClient struct {
 	config
@@ -3073,7 +3214,7 @@ type (
 		KaguyaMCPServer, KaguyaMemoryAttempt, KaguyaMemoryEvidence, KaguyaMemoryJob,
 		KaguyaMemoryLink, KaguyaMemoryPage, KaguyaMemoryRevision,
 		KaguyaMemorySearchDoc, KaguyaMemorySource, KaguyaModelsInfo, KaguyaProject,
-		KaguyaProviderInfo, KaguyaSystemInfo, KaguyaTaskUsage,
+		KaguyaProviderInfo, KaguyaSkillState, KaguyaSystemInfo, KaguyaTaskUsage,
 		KaguyaTitleJob []ent.Hook
 	}
 	inters struct {
@@ -3081,7 +3222,7 @@ type (
 		KaguyaMCPServer, KaguyaMemoryAttempt, KaguyaMemoryEvidence, KaguyaMemoryJob,
 		KaguyaMemoryLink, KaguyaMemoryPage, KaguyaMemoryRevision,
 		KaguyaMemorySearchDoc, KaguyaMemorySource, KaguyaModelsInfo, KaguyaProject,
-		KaguyaProviderInfo, KaguyaSystemInfo, KaguyaTaskUsage,
+		KaguyaProviderInfo, KaguyaSkillState, KaguyaSystemInfo, KaguyaTaskUsage,
 		KaguyaTitleJob []ent.Interceptor
 	}
 )

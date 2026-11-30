@@ -32,6 +32,7 @@ import (
 	"github.com/lyonmu/kaguya/internal/ent/kaguyamodelsinfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproject"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproviderinfo"
+	"github.com/lyonmu/kaguya/internal/ent/kaguyaskillstate"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyasysteminfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyataskusage"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyatitlejob"
@@ -63,6 +64,7 @@ const (
 	TypeKaguyaModelsInfo      = "KaguyaModelsInfo"
 	TypeKaguyaProject         = "KaguyaProject"
 	TypeKaguyaProviderInfo    = "KaguyaProviderInfo"
+	TypeKaguyaSkillState      = "KaguyaSkillState"
 	TypeKaguyaSystemInfo      = "KaguyaSystemInfo"
 	TypeKaguyaTaskUsage       = "KaguyaTaskUsage"
 	TypeKaguyaTitleJob        = "KaguyaTitleJob"
@@ -21990,6 +21992,554 @@ func (m *KaguyaProviderInfoMutation) ResetEdge(name string) error {
 		return nil
 	}
 	return fmt.Errorf("unknown KaguyaProviderInfo edge %s", name)
+}
+
+// KaguyaSkillStateMutation represents an operation that mutates the KaguyaSkillState nodes in the graph.
+type KaguyaSkillStateMutation struct {
+	config
+	op            Op
+	typ           string
+	id            *string
+	source        *kaguyaskillstate.Source
+	project_id    *string
+	workspace_key *string
+	relative_dir  *string
+	enabled       *bool
+	clearedFields map[string]struct{}
+	done          bool
+	oldValue      func(context.Context) (*KaguyaSkillState, error)
+	predicates    []predicate.KaguyaSkillState
+}
+
+var _ ent.Mutation = (*KaguyaSkillStateMutation)(nil)
+
+// kaguyaskillstateOption allows management of the mutation configuration using functional options.
+type kaguyaskillstateOption func(*KaguyaSkillStateMutation)
+
+// newKaguyaSkillStateMutation creates new mutation for the KaguyaSkillState entity.
+func newKaguyaSkillStateMutation(c config, op Op, opts ...kaguyaskillstateOption) *KaguyaSkillStateMutation {
+	m := &KaguyaSkillStateMutation{
+		config:        c,
+		op:            op,
+		typ:           TypeKaguyaSkillState,
+		clearedFields: make(map[string]struct{}),
+	}
+	for _, opt := range opts {
+		opt(m)
+	}
+	return m
+}
+
+// withKaguyaSkillStateID sets the ID field of the mutation.
+func withKaguyaSkillStateID(id string) kaguyaskillstateOption {
+	return func(m *KaguyaSkillStateMutation) {
+		var (
+			err   error
+			once  sync.Once
+			value *KaguyaSkillState
+		)
+		m.oldValue = func(ctx context.Context) (*KaguyaSkillState, error) {
+			once.Do(func() {
+				if m.done {
+					err = errors.New("querying old values post mutation is not allowed")
+				} else {
+					value, err = m.Client().KaguyaSkillState.Get(ctx, id)
+				}
+			})
+			return value, err
+		}
+		m.id = &id
+	}
+}
+
+// withKaguyaSkillState sets the old KaguyaSkillState of the mutation.
+func withKaguyaSkillState(node *KaguyaSkillState) kaguyaskillstateOption {
+	return func(m *KaguyaSkillStateMutation) {
+		m.oldValue = func(context.Context) (*KaguyaSkillState, error) {
+			return node, nil
+		}
+		m.id = &node.ID
+	}
+}
+
+// Client returns a new `ent.Client` from the mutation. If the mutation was
+// executed in a transaction (ent.Tx), a transactional client is returned.
+func (m KaguyaSkillStateMutation) Client() *Client {
+	client := &Client{config: m.config}
+	client.init()
+	return client
+}
+
+// Tx returns an `ent.Tx` for mutations that were executed in transactions;
+// it returns an error otherwise.
+func (m KaguyaSkillStateMutation) Tx() (*Tx, error) {
+	if _, ok := m.driver.(*txDriver); !ok {
+		return nil, errors.New("ent: mutation is not running in a transaction")
+	}
+	tx := &Tx{config: m.config}
+	tx.init()
+	return tx, nil
+}
+
+// SetID sets the value of the id field. Note that this
+// operation is only accepted on creation of KaguyaSkillState entities.
+func (m *KaguyaSkillStateMutation) SetID(id string) {
+	m.id = &id
+}
+
+// ID returns the ID value in the mutation. Note that the ID is only available
+// if it was provided to the builder or after it was returned from the database.
+func (m *KaguyaSkillStateMutation) ID() (id string, exists bool) {
+	if m.id == nil {
+		return
+	}
+	return *m.id, true
+}
+
+// IDs queries the database and returns the entity ids that match the mutation's predicate.
+// That means, if the mutation is applied within a transaction with an isolation level such
+// as sql.LevelSerializable, the returned ids match the ids of the rows that will be updated
+// or updated by the mutation.
+func (m *KaguyaSkillStateMutation) IDs(ctx context.Context) ([]string, error) {
+	switch {
+	case m.op.Is(OpUpdateOne | OpDeleteOne):
+		id, exists := m.ID()
+		if exists {
+			return []string{id}, nil
+		}
+		fallthrough
+	case m.op.Is(OpUpdate | OpDelete):
+		return m.Client().KaguyaSkillState.Query().Where(m.predicates...).IDs(ctx)
+	default:
+		return nil, fmt.Errorf("IDs is not allowed on %s operations", m.op)
+	}
+}
+
+// SetSource sets the "source" field.
+func (m *KaguyaSkillStateMutation) SetSource(k kaguyaskillstate.Source) {
+	m.source = &k
+}
+
+// Source returns the value of the "source" field in the mutation.
+func (m *KaguyaSkillStateMutation) Source() (r kaguyaskillstate.Source, exists bool) {
+	v := m.source
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSource returns the old "source" field's value of the KaguyaSkillState entity.
+// If the KaguyaSkillState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaSkillStateMutation) OldSource(ctx context.Context) (v kaguyaskillstate.Source, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSource is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSource requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSource: %w", err)
+	}
+	return oldValue.Source, nil
+}
+
+// ResetSource resets all changes to the "source" field.
+func (m *KaguyaSkillStateMutation) ResetSource() {
+	m.source = nil
+}
+
+// SetProjectID sets the "project_id" field.
+func (m *KaguyaSkillStateMutation) SetProjectID(s string) {
+	m.project_id = &s
+}
+
+// ProjectID returns the value of the "project_id" field in the mutation.
+func (m *KaguyaSkillStateMutation) ProjectID() (r string, exists bool) {
+	v := m.project_id
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldProjectID returns the old "project_id" field's value of the KaguyaSkillState entity.
+// If the KaguyaSkillState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaSkillStateMutation) OldProjectID(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldProjectID is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldProjectID requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldProjectID: %w", err)
+	}
+	return oldValue.ProjectID, nil
+}
+
+// ResetProjectID resets all changes to the "project_id" field.
+func (m *KaguyaSkillStateMutation) ResetProjectID() {
+	m.project_id = nil
+}
+
+// SetWorkspaceKey sets the "workspace_key" field.
+func (m *KaguyaSkillStateMutation) SetWorkspaceKey(s string) {
+	m.workspace_key = &s
+}
+
+// WorkspaceKey returns the value of the "workspace_key" field in the mutation.
+func (m *KaguyaSkillStateMutation) WorkspaceKey() (r string, exists bool) {
+	v := m.workspace_key
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldWorkspaceKey returns the old "workspace_key" field's value of the KaguyaSkillState entity.
+// If the KaguyaSkillState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaSkillStateMutation) OldWorkspaceKey(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldWorkspaceKey is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldWorkspaceKey requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldWorkspaceKey: %w", err)
+	}
+	return oldValue.WorkspaceKey, nil
+}
+
+// ResetWorkspaceKey resets all changes to the "workspace_key" field.
+func (m *KaguyaSkillStateMutation) ResetWorkspaceKey() {
+	m.workspace_key = nil
+}
+
+// SetRelativeDir sets the "relative_dir" field.
+func (m *KaguyaSkillStateMutation) SetRelativeDir(s string) {
+	m.relative_dir = &s
+}
+
+// RelativeDir returns the value of the "relative_dir" field in the mutation.
+func (m *KaguyaSkillStateMutation) RelativeDir() (r string, exists bool) {
+	v := m.relative_dir
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldRelativeDir returns the old "relative_dir" field's value of the KaguyaSkillState entity.
+// If the KaguyaSkillState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaSkillStateMutation) OldRelativeDir(ctx context.Context) (v string, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldRelativeDir is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldRelativeDir requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldRelativeDir: %w", err)
+	}
+	return oldValue.RelativeDir, nil
+}
+
+// ResetRelativeDir resets all changes to the "relative_dir" field.
+func (m *KaguyaSkillStateMutation) ResetRelativeDir() {
+	m.relative_dir = nil
+}
+
+// SetEnabled sets the "enabled" field.
+func (m *KaguyaSkillStateMutation) SetEnabled(b bool) {
+	m.enabled = &b
+}
+
+// Enabled returns the value of the "enabled" field in the mutation.
+func (m *KaguyaSkillStateMutation) Enabled() (r bool, exists bool) {
+	v := m.enabled
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldEnabled returns the old "enabled" field's value of the KaguyaSkillState entity.
+// If the KaguyaSkillState object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaSkillStateMutation) OldEnabled(ctx context.Context) (v bool, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldEnabled is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldEnabled requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldEnabled: %w", err)
+	}
+	return oldValue.Enabled, nil
+}
+
+// ResetEnabled resets all changes to the "enabled" field.
+func (m *KaguyaSkillStateMutation) ResetEnabled() {
+	m.enabled = nil
+}
+
+// Where appends a list predicates to the KaguyaSkillStateMutation builder.
+func (m *KaguyaSkillStateMutation) Where(ps ...predicate.KaguyaSkillState) {
+	m.predicates = append(m.predicates, ps...)
+}
+
+// WhereP appends storage-level predicates to the KaguyaSkillStateMutation builder. Using this method,
+// users can use type-assertion to append predicates that do not depend on any generated package.
+func (m *KaguyaSkillStateMutation) WhereP(ps ...func(*sql.Selector)) {
+	p := make([]predicate.KaguyaSkillState, len(ps))
+	for i := range ps {
+		p[i] = ps[i]
+	}
+	m.Where(p...)
+}
+
+// Op returns the operation name.
+func (m *KaguyaSkillStateMutation) Op() Op {
+	return m.op
+}
+
+// SetOp allows setting the mutation operation.
+func (m *KaguyaSkillStateMutation) SetOp(op Op) {
+	m.op = op
+}
+
+// Type returns the node type of this mutation (KaguyaSkillState).
+func (m *KaguyaSkillStateMutation) Type() string {
+	return m.typ
+}
+
+// Fields returns all fields that were changed during this mutation. Note that in
+// order to get all numeric fields that were incremented/decremented, call
+// AddedFields().
+func (m *KaguyaSkillStateMutation) Fields() []string {
+	fields := make([]string, 0, 5)
+	if m.source != nil {
+		fields = append(fields, kaguyaskillstate.FieldSource)
+	}
+	if m.project_id != nil {
+		fields = append(fields, kaguyaskillstate.FieldProjectID)
+	}
+	if m.workspace_key != nil {
+		fields = append(fields, kaguyaskillstate.FieldWorkspaceKey)
+	}
+	if m.relative_dir != nil {
+		fields = append(fields, kaguyaskillstate.FieldRelativeDir)
+	}
+	if m.enabled != nil {
+		fields = append(fields, kaguyaskillstate.FieldEnabled)
+	}
+	return fields
+}
+
+// Field returns the value of a field with the given name. The second boolean
+// return value indicates that this field was not set, or was not defined in the
+// schema.
+func (m *KaguyaSkillStateMutation) Field(name string) (ent.Value, bool) {
+	switch name {
+	case kaguyaskillstate.FieldSource:
+		return m.Source()
+	case kaguyaskillstate.FieldProjectID:
+		return m.ProjectID()
+	case kaguyaskillstate.FieldWorkspaceKey:
+		return m.WorkspaceKey()
+	case kaguyaskillstate.FieldRelativeDir:
+		return m.RelativeDir()
+	case kaguyaskillstate.FieldEnabled:
+		return m.Enabled()
+	}
+	return nil, false
+}
+
+// OldField returns the old value of the field from the database. An error is
+// returned if the mutation operation is not UpdateOne, or the query to the
+// database failed.
+func (m *KaguyaSkillStateMutation) OldField(ctx context.Context, name string) (ent.Value, error) {
+	switch name {
+	case kaguyaskillstate.FieldSource:
+		return m.OldSource(ctx)
+	case kaguyaskillstate.FieldProjectID:
+		return m.OldProjectID(ctx)
+	case kaguyaskillstate.FieldWorkspaceKey:
+		return m.OldWorkspaceKey(ctx)
+	case kaguyaskillstate.FieldRelativeDir:
+		return m.OldRelativeDir(ctx)
+	case kaguyaskillstate.FieldEnabled:
+		return m.OldEnabled(ctx)
+	}
+	return nil, fmt.Errorf("unknown KaguyaSkillState field %s", name)
+}
+
+// SetField sets the value of a field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *KaguyaSkillStateMutation) SetField(name string, value ent.Value) error {
+	switch name {
+	case kaguyaskillstate.FieldSource:
+		v, ok := value.(kaguyaskillstate.Source)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSource(v)
+		return nil
+	case kaguyaskillstate.FieldProjectID:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetProjectID(v)
+		return nil
+	case kaguyaskillstate.FieldWorkspaceKey:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetWorkspaceKey(v)
+		return nil
+	case kaguyaskillstate.FieldRelativeDir:
+		v, ok := value.(string)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetRelativeDir(v)
+		return nil
+	case kaguyaskillstate.FieldEnabled:
+		v, ok := value.(bool)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetEnabled(v)
+		return nil
+	}
+	return fmt.Errorf("unknown KaguyaSkillState field %s", name)
+}
+
+// AddedFields returns all numeric fields that were incremented/decremented during
+// this mutation.
+func (m *KaguyaSkillStateMutation) AddedFields() []string {
+	return nil
+}
+
+// AddedField returns the numeric value that was incremented/decremented on a field
+// with the given name. The second boolean return value indicates that this field
+// was not set, or was not defined in the schema.
+func (m *KaguyaSkillStateMutation) AddedField(name string) (ent.Value, bool) {
+	return nil, false
+}
+
+// AddField adds the value to the field with the given name. It returns an error if
+// the field is not defined in the schema, or if the type mismatched the field
+// type.
+func (m *KaguyaSkillStateMutation) AddField(name string, value ent.Value) error {
+	switch name {
+	}
+	return fmt.Errorf("unknown KaguyaSkillState numeric field %s", name)
+}
+
+// ClearedFields returns all nullable fields that were cleared during this
+// mutation.
+func (m *KaguyaSkillStateMutation) ClearedFields() []string {
+	return nil
+}
+
+// FieldCleared returns a boolean indicating if a field with the given name was
+// cleared in this mutation.
+func (m *KaguyaSkillStateMutation) FieldCleared(name string) bool {
+	_, ok := m.clearedFields[name]
+	return ok
+}
+
+// ClearField clears the value of the field with the given name. It returns an
+// error if the field is not defined in the schema.
+func (m *KaguyaSkillStateMutation) ClearField(name string) error {
+	return fmt.Errorf("unknown KaguyaSkillState nullable field %s", name)
+}
+
+// ResetField resets all changes in the mutation for the field with the given name.
+// It returns an error if the field is not defined in the schema.
+func (m *KaguyaSkillStateMutation) ResetField(name string) error {
+	switch name {
+	case kaguyaskillstate.FieldSource:
+		m.ResetSource()
+		return nil
+	case kaguyaskillstate.FieldProjectID:
+		m.ResetProjectID()
+		return nil
+	case kaguyaskillstate.FieldWorkspaceKey:
+		m.ResetWorkspaceKey()
+		return nil
+	case kaguyaskillstate.FieldRelativeDir:
+		m.ResetRelativeDir()
+		return nil
+	case kaguyaskillstate.FieldEnabled:
+		m.ResetEnabled()
+		return nil
+	}
+	return fmt.Errorf("unknown KaguyaSkillState field %s", name)
+}
+
+// AddedEdges returns all edge names that were set/added in this mutation.
+func (m *KaguyaSkillStateMutation) AddedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// AddedIDs returns all IDs (to other nodes) that were added for the given edge
+// name in this mutation.
+func (m *KaguyaSkillStateMutation) AddedIDs(name string) []ent.Value {
+	return nil
+}
+
+// RemovedEdges returns all edge names that were removed in this mutation.
+func (m *KaguyaSkillStateMutation) RemovedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// RemovedIDs returns all IDs (to other nodes) that were removed for the edge with
+// the given name in this mutation.
+func (m *KaguyaSkillStateMutation) RemovedIDs(name string) []ent.Value {
+	return nil
+}
+
+// ClearedEdges returns all edge names that were cleared in this mutation.
+func (m *KaguyaSkillStateMutation) ClearedEdges() []string {
+	edges := make([]string, 0, 0)
+	return edges
+}
+
+// EdgeCleared returns a boolean which indicates if the edge with the given name
+// was cleared in this mutation.
+func (m *KaguyaSkillStateMutation) EdgeCleared(name string) bool {
+	return false
+}
+
+// ClearEdge clears the value of the edge with the given name. It returns an error
+// if that edge is not defined in the schema.
+func (m *KaguyaSkillStateMutation) ClearEdge(name string) error {
+	return fmt.Errorf("unknown KaguyaSkillState unique edge %s", name)
+}
+
+// ResetEdge resets all changes to the edge with the given name in this mutation.
+// It returns an error if the edge is not defined in the schema.
+func (m *KaguyaSkillStateMutation) ResetEdge(name string) error {
+	return fmt.Errorf("unknown KaguyaSkillState edge %s", name)
 }
 
 // KaguyaSystemInfoMutation represents an operation that mutates the KaguyaSystemInfo nodes in the graph.

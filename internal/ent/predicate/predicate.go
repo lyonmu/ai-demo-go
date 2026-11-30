@@ -54,6 +54,9 @@ type KaguyaProject func(*sql.Selector)
 // KaguyaProviderInfo is the predicate function for kaguyaproviderinfo builders.
 type KaguyaProviderInfo func(*sql.Selector)
 
+// KaguyaSkillState is the predicate function for kaguyaskillstate builders.
+type KaguyaSkillState func(*sql.Selector)
+
 // KaguyaSystemInfo is the predicate function for kaguyasysteminfo builders.
 type KaguyaSystemInfo func(*sql.Selector)
 

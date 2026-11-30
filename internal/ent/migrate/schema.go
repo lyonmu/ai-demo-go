@@ -987,6 +987,29 @@ var (
 			},
 		},
 	}
+	// KaguyaSkillStateColumns holds the columns for the "kaguya_skill_state" table.
+	KaguyaSkillStateColumns = []*schema.Column{
+		{Name: "id", Type: field.TypeString, Size: 43},
+		{Name: "source", Type: field.TypeEnum, Enums: []string{"project", "user", "shared"}},
+		{Name: "project_id", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "workspace_key", Type: field.TypeString, Size: 64, Default: ""},
+		{Name: "relative_dir", Type: field.TypeString},
+		{Name: "enabled", Type: field.TypeBool, Default: false},
+	}
+	// KaguyaSkillStateTable holds the schema information for the "kaguya_skill_state" table.
+	KaguyaSkillStateTable = &schema.Table{
+		Name:       "kaguya_skill_state",
+		Comment:    "Skill 启停状态",
+		Columns:    KaguyaSkillStateColumns,
+		PrimaryKey: []*schema.Column{KaguyaSkillStateColumns[0]},
+		Indexes: []*schema.Index{
+			{
+				Name:    "kaguyaskillstate_source_project_id_workspace_key_relative_dir",
+				Unique:  true,
+				Columns: []*schema.Column{KaguyaSkillStateColumns[1], KaguyaSkillStateColumns[2], KaguyaSkillStateColumns[3], KaguyaSkillStateColumns[4]},
+			},
+		},
+	}
 	// KaguyaSystemInfoColumns holds the columns for the "kaguya_system_info" table.
 	KaguyaSystemInfoColumns = []*schema.Column{
 		{Name: "id", Type: field.TypeString},
@@ -1185,6 +1208,7 @@ var (
 		KaguyaModelsInfoTable,
 		KaguyaProjectTable,
 		KaguyaProviderInfoTable,
+		KaguyaSkillStateTable,
 		KaguyaSystemInfoTable,
 		KaguyaTaskUsageTable,
 		KaguyaTitleJobTable,
@@ -1243,6 +1267,9 @@ func init() {
 	}
 	KaguyaProviderInfoTable.Annotation = &entsql.Annotation{
 		Table: "kaguya_provider_info",
+	}
+	KaguyaSkillStateTable.Annotation = &entsql.Annotation{
+		Table: "kaguya_skill_state",
 	}
 	KaguyaSystemInfoTable.Annotation = &entsql.Annotation{
 		Table: "kaguya_system_info",

@@ -28,6 +28,7 @@ import (
 	"github.com/lyonmu/kaguya/internal/ent/kaguyamodelsinfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproject"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyaproviderinfo"
+	"github.com/lyonmu/kaguya/internal/ent/kaguyaskillstate"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyasysteminfo"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyataskusage"
 	"github.com/lyonmu/kaguya/internal/ent/kaguyatitlejob"
@@ -107,6 +108,7 @@ func checkColumn(t, c string) error {
 			kaguyamodelsinfo.Table:      kaguyamodelsinfo.ValidColumn,
 			kaguyaproject.Table:         kaguyaproject.ValidColumn,
 			kaguyaproviderinfo.Table:    kaguyaproviderinfo.ValidColumn,
+			kaguyaskillstate.Table:      kaguyaskillstate.ValidColumn,
 			kaguyasysteminfo.Table:      kaguyasysteminfo.ValidColumn,
 			kaguyataskusage.Table:       kaguyataskusage.ValidColumn,
 			kaguyatitlejob.Table:        kaguyatitlejob.ValidColumn,

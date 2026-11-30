@@ -46,6 +46,8 @@ type Tx struct {
 	KaguyaProject *KaguyaProjectClient
 	// KaguyaProviderInfo is the client for interacting with the KaguyaProviderInfo builders.
 	KaguyaProviderInfo *KaguyaProviderInfoClient
+	// KaguyaSkillState is the client for interacting with the KaguyaSkillState builders.
+	KaguyaSkillState *KaguyaSkillStateClient
 	// KaguyaSystemInfo is the client for interacting with the KaguyaSystemInfo builders.
 	KaguyaSystemInfo *KaguyaSystemInfoClient
 	// KaguyaTaskUsage is the client for interacting with the KaguyaTaskUsage builders.
@@ -199,6 +201,7 @@ func (tx *Tx) init() {
 	tx.KaguyaModelsInfo = NewKaguyaModelsInfoClient(tx.config)
 	tx.KaguyaProject = NewKaguyaProjectClient(tx.config)
 	tx.KaguyaProviderInfo = NewKaguyaProviderInfoClient(tx.config)
+	tx.KaguyaSkillState = NewKaguyaSkillStateClient(tx.config)
 	tx.KaguyaSystemInfo = NewKaguyaSystemInfoClient(tx.config)
 	tx.KaguyaTaskUsage = NewKaguyaTaskUsageClient(tx.config)
 	tx.KaguyaTitleJob = NewKaguyaTitleJobClient(tx.config)

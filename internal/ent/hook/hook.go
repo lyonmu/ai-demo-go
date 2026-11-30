@@ -201,6 +201,18 @@ func (f KaguyaProviderInfoFunc) Mutate(ctx context.Context, m ent.Mutation) (ent
 	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KaguyaProviderInfoMutation", m)
 }
 
+// The KaguyaSkillStateFunc type is an adapter to allow the use of ordinary
+// function as KaguyaSkillState mutator.
+type KaguyaSkillStateFunc func(context.Context, *ent.KaguyaSkillStateMutation) (ent.Value, error)
+
+// Mutate calls f(ctx, m).
+func (f KaguyaSkillStateFunc) Mutate(ctx context.Context, m ent.Mutation) (ent.Value, error) {
+	if mv, ok := m.(*ent.KaguyaSkillStateMutation); ok {
+		return f(ctx, mv)
+	}
+	return nil, fmt.Errorf("unexpected mutation type %T. expect *ent.KaguyaSkillStateMutation", m)
+}
+
 // The KaguyaSystemInfoFunc type is an adapter to allow the use of ordinary
 // function as KaguyaSystemInfo mutator.
 type KaguyaSystemInfoFunc func(context.Context, *ent.KaguyaSystemInfoMutation) (ent.Value, error)
