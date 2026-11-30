@@ -117,7 +117,7 @@ func (s Service) Create(ctx context.Context, req dto.CreateReq) (dto.Item, error
 	if err := parent.Mkdir(stageName, 0700); err != nil {
 		return dto.Item{}, err
 	}
-	stage, stageInfo, err := openCreatedDirectory(parent, stageName)
+	stage, stageInfo, err := openPackageDirectory(parent, stageName)
 	if err != nil {
 		return dto.Item{}, err
 	}
@@ -176,7 +176,7 @@ func publish(ctx context.Context, dest skills.Root, scope skills.Scope, stage *o
 		}
 		return err
 	}
-	target, identity, err := openCreatedDirectory(parent, name)
+	target, identity, err := openPackageDirectory(parent, name)
 	if err != nil {
 		return err
 	}
@@ -296,7 +296,7 @@ func currentScope(ctx context.Context, projectID string) (skills.Scope, error) {
 	return makeScope(projectID, root)
 }
 
-func openCreatedDirectory(parent *os.Root, name string) (*os.Root, fs.FileInfo, error) {
+func openPackageDirectory(parent *os.Root, name string) (*os.Root, fs.FileInfo, error) {
 	identity, err := parent.Lstat(name)
 	if err != nil {
 		return nil, nil, err
@@ -342,7 +342,7 @@ func copyPackage(ctx context.Context, from, to *os.Root, dir string, quota *copy
 	if quota.dirs > maxCopyFiles || len(dir) > 1024 {
 		return ErrQuota
 	}
-	f, err := from.Open(dir)
+	f, err := from.Open(".")
 	if err != nil {
 		return err
 	}
@@ -361,7 +361,15 @@ func copyPackage(ctx context.Context, from, to *os.Root, dir string, quota *copy
 				if err := to.Mkdir(name, 0700); err != nil {
 					return err
 				}
-				if err := copyPackage(ctx, from, to, name, quota, excludeManifest); err != nil {
+				// Bind the child as a directory. Opening its path as a file
+				// could wait on a FIFO substituted after enumeration.
+				child, _, err := openPackageDirectory(from, entry.Name())
+				if err != nil {
+					return err
+				}
+				err = copyPackage(ctx, child, to, name, quota, excludeManifest)
+				child.Close()
+				if err != nil {
 					return err
 				}
 			} else if err := copyFile(from, to, name, entry, quota); err != nil {
@@ -389,7 +397,7 @@ func copyFile(from, to *os.Root, name string, entry fs.DirEntry, quota *copyQuot
 	if !expected.Mode().IsRegular() {
 		return fmt.Errorf("%w: Skill 包只能复制普通文件和目录", skills.ErrInvalid)
 	}
-	input, info, err := workspace.OpenRegular(from, name)
+	input, info, err := workspace.OpenRegular(from, entry.Name())
 	if err != nil {
 		return err
 	}

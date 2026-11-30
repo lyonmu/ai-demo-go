@@ -43,6 +43,19 @@ func TestSkillManagedPackages(t *testing.T) {
 		t.Fatal(err)
 	}
 	req := dto.CreateReq{Operation: "copy", Source: "user", SourceID: original.ID}
+	link := filepath.Join(shared, "references", "link.md")
+	if err := os.Symlink("notes.md", link); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.Create(ctx, req); !errors.Is(err, skills.ErrInvalid) {
+		t.Fatalf("copy should reject a symlink resource: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(home, ".kaguya/skills/check")); !errors.Is(err, os.ErrNotExist) {
+		t.Fatalf("failed copy should leave no installed package: %v", err)
+	}
+	if err := os.Remove(link); err != nil {
+		t.Fatal(err)
+	}
 	created, err := svc.Create(ctx, req)
 	if err != nil || created.Enabled || created.Status != "disabled" {
 		t.Fatalf("create=%+v err=%v", created, err)
