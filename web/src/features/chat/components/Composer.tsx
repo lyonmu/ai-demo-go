@@ -8,6 +8,8 @@ import { ComposerPrimitive, useAui } from '@assistant-ui/react'
 import { activeMention } from '../mentions'
 import { useReferences } from '../useReferences'
 import { ContextProgress } from './ContextProgress'
+import { SkillPicker, SkillSelectionTags } from '../../skills/SkillPicker'
+import type { SkillCandidate } from '../../skills/types'
 import type { PermissionMode, Reference } from '../types'
 
 interface Props {
@@ -20,6 +22,9 @@ interface Props {
   onChange: (value: string) => void
   references: Reference[]
   onReferencesChange: (value: Reference[]) => void
+  skillSelections?: SkillCandidate[]
+  skillSelectionRejected?: boolean
+  onSkillSelectionsChange?: (value: SkillCandidate[]) => void
   permissionMode: PermissionMode
   onPermissionChange: (value: PermissionMode) => void
   streaming: boolean
@@ -32,7 +37,7 @@ const permissionOptions = [
   { value: 'full_access', label: '完全访问', title: '所有工具直接执行，不逐一审批（兼容默认）' },
 ]
 
-export function Composer({ projectId, conversationId, turnCount, modelId, onModelChange, value, onChange, references, onReferencesChange, permissionMode, onPermissionChange, streaming, disabled }: Props) {
+export function Composer({ projectId, conversationId, turnCount, modelId, onModelChange, value, onChange, references, onReferencesChange, skillSelections = [], skillSelectionRejected = false, onSkillSelectionsChange, permissionMode, onPermissionChange, streaming, disabled }: Props) {
   const runtime = useAui()
   useEffect(() => { runtime.composer.setText(value) }, [runtime, value])
   const input = useRef<HTMLTextAreaElement>(null)
@@ -77,6 +82,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
             {reference.type === 'directory' ? '目录 · ' : ''}{reference.path}
           </Tag>)}
         </div>}
+        {onSkillSelectionsChange && <SkillSelectionTags selected={skillSelections} rejected={skillSelectionRejected} disabled={disabled || streaming} onChange={onSkillSelectionsChange} />}
         {mention && <div className="chat-mention-popover" ref={mentionPopover}>
           <div className="chat-mention-heading"><span>引用项目文件或目录</span><span>↑↓ 选择 · Enter 插入或加载 · Esc 关闭</span></div>
           {filesLoading ? <div className="chat-mention-empty" role="status">正在搜索文件…</div> : !candidates.length ? !filesError && <div className="chat-mention-empty" role="status">没有匹配文件，试试文件名或相对路径</div> : <div role="listbox" id="project-file-mentions" aria-label="项目文件">
@@ -150,6 +156,8 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
             </span>
           </Tooltip>
           <div className="chat-composer-actions">
+            {onSkillSelectionsChange && <SkillPicker key={conversationId ?? projectId ?? 'ordinary'} projectId={projectId}
+              conversationId={conversationId} selected={skillSelections} disabled={disabled || streaming} onChange={onSkillSelectionsChange} />}
             <ContextProgress conversationId={conversationId} turnCount={turnCount} />
             <ModelCascader
               aria-label="对话模型"

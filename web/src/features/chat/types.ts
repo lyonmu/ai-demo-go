@@ -165,7 +165,15 @@ export interface TitleEvent {
   job_revision?: number
 }
 
+export interface SkillSelection {
+  id: string
+  name: string
+  source: import('../skills/types').SkillSource
+  revision: string
+}
+
 export interface ChatFrame {
+  skill_selections?: SkillSelection[]
   reference_summary?: ReferenceSummary
   finish_reason?: string
   chat: {
@@ -230,6 +238,7 @@ export interface TurnPreparationUsage {
 }
 
 export interface Turn {
+  skill_selections?: SkillSelection[]
   reference_summary?: ReferenceSummary
   preparation_usage?: TurnPreparationUsage
   approvals?: Approval[]

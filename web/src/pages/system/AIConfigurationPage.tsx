@@ -28,6 +28,12 @@ const WebSearchManagementPanel = lazy(() =>
   })),
 );
 
+const SkillManagementPanel = lazy(() =>
+  import("./SkillManagementPanel").then((module) => ({
+    default: module.SkillManagementPanel,
+  })),
+);
+
 export function AIConfigurationPage() {
   return (
     <Suspense
@@ -63,6 +69,7 @@ export function AIConfigurationPage() {
             label: "模型目录",
             children: <ModelCatalogPage />,
           },
+          { key: "skills", label: "Skill 管理", children: <SkillManagementPanel /> },
         ]}
       />
     </Suspense>

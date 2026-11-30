@@ -24,8 +24,8 @@ function toolSummary(block: Block) {
     const parsed: unknown = JSON.parse(block.input || '{}')
     if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) input = parsed as Record<string, unknown>
   } catch { /* Partial streaming JSON. */ }
-  const names: Record<string, string> = { read: '读取文件', bash: '执行命令', edit: '修改文件', write: '写入文件', grep: '搜索内容', find: '查找文件', ls: '浏览目录', memory_read: '读取记忆', memory_search: '检索记忆', web_search: '网页搜索', web_fetch: '网页抓取' }
-  const detail = input.command ?? input.path ?? input.query ?? input.pattern ?? input.page_id ?? (block.tool_name === 'web_fetch' ? input.url : '')
+  const names: Record<string, string> = { read: '读取文件', bash: '执行命令', edit: '修改文件', write: '写入文件', grep: '搜索内容', find: '查找文件', ls: '浏览目录', memory_read: '读取记忆', memory_search: '检索记忆', web_search: '网页搜索', web_fetch: '网页抓取', activate_skill: '加载 Skill', read_skill_resource: '读取 Skill 资源' }
+  const detail = input.command ?? input.path ?? input.query ?? input.pattern ?? input.page_id ?? (block.tool_name === 'web_fetch' ? input.url : block.tool_name === 'activate_skill' ? input.name : '')
   return { label: names[block.tool_name || ''] || block.tool_name || '工具调用', detail: typeof detail === 'string' ? detail : '', input }
 }
 

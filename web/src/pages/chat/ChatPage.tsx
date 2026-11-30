@@ -1,7 +1,7 @@
 import { MEMORY_ENABLED } from '../../app/features'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Segmented, Spin } from 'antd'
-import { CodeOutlined, DeleteOutlined, EditOutlined, MenuOutlined, MessageOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Segmented, Spin, Tooltip } from 'antd'
+import { AppstoreOutlined, CodeOutlined, DeleteOutlined, EditOutlined, MenuOutlined, MessageOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
 import { useConversations } from '../../features/chat/useConversations'
 import { useConversationActions } from '../../features/chat/useConversationActions'
 import { useWorkspaceChat } from '../../features/chat/chatContext'
@@ -21,6 +21,7 @@ import './chat.css'
 
 // 代码浏览器连同 diff 视图库只在打开时加载，避免进入主包。
 const CodeBrowserDrawer = lazy(() => import('../../features/code/components/CodeBrowserDrawer').then(module => ({ default: module.CodeBrowserDrawer })))
+const ProjectSkillsDrawer = lazy(() => import('../../features/skills/ProjectSkillsDrawer').then(module => ({ default: module.ProjectSkillsDrawer })))
 const titleJobLabels: Record<TitleJobStatus, string> = { pending: '标题排队中', running: '正在生成标题', succeeded: '标题已生成', failed: '标题生成失败', canceled: '标题生成已取消' }
 
 export function ChatPage() {
@@ -50,6 +51,7 @@ export function ChatPage() {
   const setReferences = (value: Reference[]) => chat.setReferences(value, view === '项目' ? project?.id : undefined)
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false)
   const [codeOpen, setCodeOpen] = useState(false)
+  const [skillProject, setSkillProject] = useState<string>()
   const [showSidebar, setShowSidebar] = useState(false)
   const [renaming, setRenaming] = useState(false)
   const [title, setTitle] = useState('')
@@ -61,6 +63,7 @@ export function ChatPage() {
   }
   const selectLocal = (item: typeof chat.localSessions[number]) => {
     if (saving) return
+    if (item.projectId !== skillProject) setSkillProject(undefined)
     const id = item.id || item.key
     setView(item.projectId ? '项目' : '对话')
     setProject(current => current?.id === item.projectId ? current : undefined)
@@ -79,11 +82,11 @@ export function ChatPage() {
   }, [target, message])
   const send = async (text = draft) => {
     if ((view === '项目' && !project && !chat.projectId && !chat.turns.length) || !text.trim() || chat.streaming || chat.loading || saving || (chat.id && !chat.conversation && !chat.turns.length)) return
-    setDraft('')
-    await chat.send(text, modelId, chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === '项目' ? project?.id : undefined))
+    await chat.send(text, modelId, chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === '项目' ? project?.id : undefined), true)
   }
   const chooseProject = (value?: Project) => {
     if (saving) return
+    if (value?.id !== skillProject) setSkillProject(undefined)
     setTarget(undefined)
     setProject(value)
     void chat.select('')
@@ -140,6 +143,8 @@ export function ChatPage() {
     <section className="chat-main">
       <header className="chat-header"><div className="chat-header-title"><Button className="chat-desktop-menu" type="text" aria-label={sidebarCollapsed ? '展开会话列表' : '收起会话列表'} aria-expanded={!sidebarCollapsed} icon={<MenuOutlined />} onClick={() => setSidebarCollapsed(value => !value)} /><Button className="chat-mobile-menu" type="text" aria-label="打开会话列表" icon={<MenuOutlined />} onClick={() => setShowSidebar(true)} /><img className="chat-header-avatar" {...kaguyaAvatar} alt="Kaguya" width={26} height={26} /><h1>{chat.conversation?.title || (project ? `${project.name} · 新对话` : '新对话')}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
         <div className="chat-header-actions">
+          {activeProjectId && <Tooltip title="项目 Skill"><Button type="text" aria-label="项目 Skill" aria-haspopup="dialog"
+            icon={<AppstoreOutlined />} onClick={() => setSkillProject(activeProjectId)} /></Tooltip>}
           {activeProjectId && <Button type="text" aria-label="查看代码与改动" icon={<CodeOutlined />} disabled={!chat.id || chat.streaming || saving || chat.loading} onClick={() => setCodeOpen(true)} />}
           <Dropdown key={chat.sessionKey} menu={{ items: [...(activeProjectId ? [{ key: 'code', label: '查看代码与改动', icon: <CodeOutlined /> }] : []), { key: 'reload', label: '重新加载历史', icon: <ReloadOutlined /> }, { key: 'generate-title', label: '补生成标题', disabled: chat.conversation?.title !== '新对话' }, { key: 'rename', label: '重命名', icon: <EditOutlined />, disabled: !chat.conversation }, ...(MEMORY_ENABLED ? [{
             key: 'memory', label: '本会话记忆', disabled: !chat.conversation,
@@ -172,11 +177,15 @@ export function ChatPage() {
       {pendingApprovals.length > 0 && <div className="chat-approvals" aria-label="工具审批">
         {pendingApprovals.map(approval => <ApprovalCard key={approval.approval_id} approval={approval} onDecide={chat.decideApproval} />)}
       </div>}
-      <Composer projectId={chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === "项目" ? project?.id : undefined)} conversationId={chat.conversation?.id} turnCount={chat.conversation?.turn_count} modelId={modelId} onModelChange={setModelId} value={draft} onChange={setDraft} references={references} onReferencesChange={setReferences} permissionMode={chat.permissionMode} onPermissionChange={changePermission} streaming={chat.streaming} disabled={!showConversations || chat.loading || saving || (!!chat.id && !chat.conversation && !chat.turns.length)} />
+      <Composer projectId={chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === "项目" ? project?.id : undefined)} conversationId={chat.conversation?.id} turnCount={chat.conversation?.turn_count} modelId={modelId} onModelChange={setModelId} value={draft} onChange={setDraft} references={references} onReferencesChange={setReferences} skillSelections={chat.skillSelections} skillSelectionRejected={chat.skillSelectionRejected}
+        onSkillSelectionsChange={items => chat.setSkillSelections(items, activeProjectId ?? undefined)} permissionMode={chat.permissionMode} onPermissionChange={changePermission} streaming={chat.streaming} disabled={!showConversations || chat.loading || saving || (!!chat.id && !chat.conversation && !chat.turns.length)} />
       </AssistantThread>
       {!showSidebar && <div className={sidebarCollapsed ? 'chat-bottom-actions' : 'chat-bottom-actions chat-bottom-actions-mobile'}><BottomActions onRefresh={sessions.refresh} loading={sessions.loading} /></div>}
     </section>
     <Modal title="重命名对话" open={renaming} confirmLoading={saving} onCancel={() => setRenaming(false)} onOk={() => void update({ title: title.trim() })} okButtonProps={{ disabled: !title.trim() }}><Input aria-label="对话标题" value={title} maxLength={200} onChange={event => setTitle(event.target.value)} /></Modal>
+    {skillProject && skillProject === activeProjectId && <Suspense fallback={null}>
+      <ProjectSkillsDrawer key={skillProject} projectId={skillProject} projectName={project?.name} onClose={() => setSkillProject(undefined)} />
+    </Suspense>}
     {codeOpen && activeProjectId && <Suspense fallback={null}><CodeBrowserDrawer open projectId={activeProjectId} projectName={project?.name ?? chat.conversation?.title} onClose={() => setCodeOpen(false)} /></Suspense>}
   </div>
 }

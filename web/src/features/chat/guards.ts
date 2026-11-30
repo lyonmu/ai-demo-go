@@ -78,8 +78,14 @@ export const turnPageGuard: PayloadGuard<TurnPage> = value => {
   return guardSuccess({ ...value, items } as unknown as TurnPage)
 }
 
+const isSkillSelections = (value: unknown): value is NonNullable<Turn['skill_selections']> =>
+  Array.isArray(value) && value.length <= 8 && value.every(item =>
+    isRecord(item) && isString(item.id) && /^[A-Za-z0-9_-]{43}$/.test(item.id) &&
+    isString(item.name) && isString(item.revision) && /^[0-9a-f]{64}$/.test(item.revision) &&
+    (item.source === 'project' || item.source === 'user' || item.source === 'shared'))
+
 export const turnGuard: PayloadGuard<Turn> = value => {
-  if (!isTurn(value)) return guardFailure('轮次数据格式不正确')
+  if (!isTurn(value) || !isOptional(value.skill_selections, isSkillSelections)) return guardFailure('轮次数据格式不正确')
   if (value.reference_summary == null) return guardSuccess({ ...value, reference_summary: undefined })
   const summary = referenceSummaryGuard(value.reference_summary)
   return summary.ok ? guardSuccess({ ...value, reference_summary: summary.value }) : summary
@@ -144,6 +150,7 @@ export const sseFrameGuard: PayloadGuard<ChatFrame> = value => {
   if (!isString(chat.id)) return guardFailure('SSE 事件格式不正确')
   if (chat.content !== undefined && !isString(chat.content)) return guardFailure('SSE 事件格式不正确')
   if (chat.block !== undefined && !isBlock(chat.block)) return guardFailure('SSE 事件格式不正确')
+  if (!isOptional(value.skill_selections, isSkillSelections)) return guardFailure('本轮 Skill 格式不正确')
   let frame = value as unknown as ChatFrame
   if (value.reference_summary != null) {
     const summary = referenceSummaryGuard(value.reference_summary)

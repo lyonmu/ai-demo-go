@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
+import { ApiRequestError } from '../../api/http'
+import { CODES } from '../../api/codes'
+import type { SkillCandidate } from '../skills/types'
 import { decideApproval, fetchApprovals, fetchConversation, fetchTurnPage, generateConversationTitle, stopConversation, streamChat, HISTORY_PAGE_SIZE } from './api'
 import { referenceSelections, referenceSummaryGuard } from './referenceSummary'
 import { applyFrame } from './reducer'
@@ -45,6 +48,8 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
     if (previousProject && previousProject !== session.projectId) {
       // 项目删除只解除归属；保留历史与草稿正文，失效旧工作区的引用选择。
       session.references = []
+      session.skillSelections = session.skillSelections.filter(item => item.source !== 'project')
+      session.skillSelectionRejected = false
       session.draftVersion++
     }
     const mode = normalizedPermissionMode(detail.permission_mode)
@@ -204,7 +209,7 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
     }
   }
 
-  const send = async (text: string, modelId?: string, projectId?: string) => {
+  const send = async (text: string, modelId?: string, projectId?: string, fromComposer = false) => {
     const session = selected.current
     if (!text.trim() || session.stream || session.request) return
     // 发送会使等待中的延迟确认失效，避免其响应覆盖新轮次。
@@ -214,6 +219,12 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
     session.confirm?.abort()
     const version = session.opVersion
     const draftVersion = session.draftVersion
+    const originalDraft = session.draft || text
+    const skillIds = fromComposer ? session.skillSelections.map(item => item.id) : []
+    if (fromComposer) {
+      session.draft = ''
+      session.skillSelectionRejected = false
+    }
     const references = session.references.map(item => ({ ...item }))
     session.references = []
     session.approvals = new Map()
@@ -225,6 +236,7 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
     const sentProjectId = session.projectId
     const ownsTurn = () => session.stream === controller && session.opVersion === version && sessions.current.has(session.key)
     let completed = false
+    let startedOnServer = false
     let turn: Turn | undefined
     notify()
     try {
@@ -268,6 +280,13 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
           session.approvals = upsertApproval(session.approvals, frame.approval)
           notify()
         }
+        if (frame.chat.flag === 'start') {
+          startedOnServer = true
+          if (fromComposer && session.draftVersion === draftVersion) {
+            session.skillSelections = []
+            session.skillSelectionRejected = false
+          }
+        }
         if (frame.chat.flag === 'start' && !session.conversation) {
           // 首轮start已持久化会话，必要详情与列表刷新不等待标题。
           void callbacks.current.onCompleted()
@@ -290,9 +309,13 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
         turn = { ...turn, reference_summary: summary }
         session.turns = session.turns.map(item => item.turn_index === turn!.turn_index ? turn! : item)
         notify()
-      })
+      }, skillIds)
     } catch (error) {
       if (!ownsTurn()) return
+      if (fromComposer && !startedOnServer && session.draftVersion === draftVersion && session.projectId === sentProjectId) {
+        session.draft = originalDraft
+        session.skillSelectionRejected = error instanceof ApiRequestError && error.code === CODES.SkillSelectionFailed
+      }
       const message = controller.signal.aborted ? '已停止生成；已产生的内容会保留在历史中' : errorText(error)
       if (turn) session.turns = [...session.turns.slice(0, -1), { ...turn, status: controller.signal.aborted ? 'stopped' : 'error', error: message }]
       else session.error = message
@@ -379,9 +402,17 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
 
   const session = selected.current
   return {
-    draft: session.draft, references: session.references, modelId: session.modelId, projectId: session.projectId,
+    draft: session.draft, references: session.references, skillSelections: session.skillSelections, skillSelectionRejected: session.skillSelectionRejected, modelId: session.modelId, projectId: session.projectId,
     setDraft: (value: string, projectId?: string) => { selected.current.draftVersion++; selected.current.draft = value; selected.current.projectId ??= projectId; notify() },
     setReferences: (value: Reference[], projectId?: string) => { selected.current.draftVersion++; selected.current.references = value; selected.current.projectId ??= projectId; notify() },
+    setSkillSelections: (value: SkillCandidate[], projectId?: string) => {
+      const current = selected.current
+      current.skillSelections = value
+      current.skillSelectionRejected = false
+      current.draftVersion++
+      current.projectId ??= projectId
+      notify()
+    },
     setModelId: (value: string) => { selected.current.modelId = value; notify() },
     approvals: [...session.approvals.values()],
     permissionMode: session.permissionMode,
@@ -399,7 +430,7 @@ export function useChat(onCompleted: () => Promise<void>, onTitleUpdated: (title
     turns: session.turns, loading: session.loading, streaming: session.streaming, error: session.error, titleError,
     page: session.page, totalPages: session.totalPages, initialEnd: session.initialEnd,
     // Unsaved and failed new conversations must remain reachable, even before the start frame.
-    localSessions: [...sessions.current.values()].filter(item => item.turns.length > 0 || item.draft.trim() || item.references.length).map(item => ({ key: item.key, id: item.id, title: item.conversation?.title || item.turns[0]?.user_content || item.draft || item.references[0]?.path || '', streaming: item.streaming, draft: !item.turns.length, projectId: item.projectId })),
+    localSessions: [...sessions.current.values()].filter(item => item.turns.length > 0 || item.draft.trim() || item.references.length || item.skillSelections.length).map(item => ({ key: item.key, id: item.id, title: item.conversation?.title || item.turns[0]?.user_content || item.draft || item.references[0]?.path || item.skillSelections[0]?.name || '', streaming: item.streaming, draft: !item.turns.length, projectId: item.projectId })),
     knownConversationIDs: [...sessions.current.values()].filter(item => item.conversation).map(item => item.id),
     select, goToPage, send, restoreReferences,
     generateTitle: () => refreshDefaultTitle(selected.current),

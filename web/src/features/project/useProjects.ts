@@ -120,5 +120,5 @@ export function useProjects() {
     setLoading(true)
   }, [])
 
-  return { keyword, setKeyword: search, items, revision: version, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save, remove, cancelOperation }
+  return { keyword, setKeyword: search, items, hasMore: items.length < total, revision: version, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save, remove, cancelOperation }
 }

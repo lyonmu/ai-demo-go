@@ -1,5 +1,5 @@
 import { createContext, useContext, useLayoutEffect, useRef } from "react";
-import { Alert, Spin } from "antd";
+import { Alert, Spin, Tag } from "antd";
 import { MessagePrimitive, ThreadPrimitive, useAuiState } from "@assistant-ui/react";
 import { Markdown, CopyButton } from "./Markdown";
 import { ActivityBlock } from "./ActivityBlock";
@@ -10,6 +10,7 @@ import { KaguyaAvatar } from "../../../components/KaguyaAvatar";
 import { ApprovalCard } from "./ApprovalCard";
 import { ReferenceDetails } from "./ReferenceDetails";
 import { upsertApproval } from "../session";
+import { skillSourceLabels } from "../../skills/types";
 
 export function ContentBlock({ block, streaming = false, conversationId, turnIndex }: { block: Block; streaming?: boolean; conversationId?: string; turnIndex?: number }) {
  return block.type === 'text' ? <Markdown text={block.text ?? ''} streaming={streaming && block.phase !== 'block_end'} /> : <ActivityBlock block={block} streaming={streaming} conversationId={conversationId} turnIndex={turnIndex} />
@@ -158,6 +159,9 @@ function RuntimeMessage() {
                 <div className="chat-message-name">
                   Kaguya {turn.model_name && `· ${turn.model_name}`}
                 </div>
+                {!!turn.skill_selections?.length && <div className="chat-reference-chips" aria-label="本轮 Skill">
+                  {turn.skill_selections.map(item => <Tag key={item.id}>{item.name} · {skillSourceLabels[item.source]}</Tag>)}
+                </div>}
                 <ReferenceDetails summary={turn.reference_summary} disabled={streaming || context.loading} onRestore={!running && !isCompleteStatus(turn.status) && context.canRestoreReferences && context.onRestoreReferences ? () => void context.onRestoreReferences?.(turn) : undefined} />
                 {turn.blocks.map((block, index) => (
                   <ContentBlock key={block.sequence ?? index} block={block} streaming={running} conversationId={context.conversationId} turnIndex={turn.turn_index} />

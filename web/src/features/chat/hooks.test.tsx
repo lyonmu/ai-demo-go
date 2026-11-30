@@ -1061,3 +1061,36 @@ describe('reference intent recovery', () => {
     assert.equal(requests, before)
   })
 })
+
+it('retains rejected Skill selections and the draft until a server start accepts them', async () => {
+  const candidate = { id: 'a'.repeat(43), name: 'review', description: 'Check changes', relative_dir: 'review', source: 'user' as const }
+  let reject = true
+  const requests: Record<string, unknown>[] = []
+  globalThis.fetch = (async (input, options) => {
+    const path = new URL(String(input), 'http://localhost').pathname
+    if (path.endsWith('/sse')) {
+      requests.push(JSON.parse(String(options?.body)))
+      if (reject) return Response.json({ code: 109007, message: '本轮选择的 Skill 已不可用，请重新选择' })
+      const start = { code: 100000, data: { chat: { id: '123', flag: 'start' }, skill_selections: [{ id: candidate.id, source: candidate.source, name: candidate.name, revision: 'b'.repeat(64) }] } }
+      const done = { code: 100000, data: { chat: { id: '123', flag: 'done' } } }
+      return new Response(`data: ${JSON.stringify(start)}\n\ndata: ${JSON.stringify(done)}\n\n`, { headers: { 'Content-Type': 'text/event-stream' } })
+    }
+    if (path.endsWith('/turns')) return response({ items: [], page: 1, total_pages: 0 })
+    return response({ ...detail, is_project: false, favorite: false })
+  }) as typeof fetch
+  const { result } = renderHook(() => useChat(onCompleted, onTitle))
+  act(() => {
+    result.current.setDraft('审查')
+    result.current.setSkillSelections([candidate])
+  })
+  await act(async () => { await result.current.send('审查', undefined, undefined, true) })
+  assert.equal(result.current.draft, '审查')
+  assert.deepEqual(result.current.skillSelections, [candidate])
+  assert.equal(result.current.skillSelectionRejected, true)
+  reject = false
+  await act(async () => { await result.current.send('审查', undefined, undefined, true) })
+  assert.equal(result.current.draft, '')
+  assert.deepEqual(result.current.skillSelections, [])
+  assert.equal(result.current.skillSelectionRejected, false)
+  assert.deepEqual(requests, Array.from({ length: 2 }, () => ({ messages: '审查', skill_ids: [candidate.id], permission_mode: 'full_access' })))
+})

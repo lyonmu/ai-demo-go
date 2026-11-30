@@ -425,3 +425,37 @@ it('hides memory references and controls even for existing memory-enabled conver
   assert.equal(view.queryByText('本会话记忆'), null)
   assert.equal(updated, undefined)
 })
+
+it('opens the Skill drawer for a selected project before sending and keeps ordinary candidates global', async () => {
+  mockSavedConversations([])
+  const previousFetch = globalThis.fetch
+  const requests: string[] = []
+  globalThis.fetch = (async (input, options) => {
+    const url = new URL(String(input), 'http://localhost')
+    if (!url.pathname.includes('/v1/skills')) return previousFetch(input, options)
+    requests.push(url.pathname + url.search)
+    if (url.pathname.endsWith('/effective')) return response({ items: [{ id: 'user-skill', name: 'shared-review', description: '通用审查', source: 'user', relative_dir: 'shared-review' }], diagnostics: [] })
+    return response({ items: [{ id: 'project-skill', name: 'project-review', description: '项目审查', source: 'project', relative_dir: '.skill/project-review', enabled: true, status: 'active', can_delete: true }], diagnostics: [] })
+  }) as typeof fetch
+  const view = render(<App><ChatPage /></App>)
+  assert.equal(view.queryByLabelText('项目 Skill'), null)
+  fireEvent.click(view.getByRole('radio', { name: '项目' }))
+  fireEvent.click(await view.findByRole('button', { name: 'folder-open 项目一' }))
+  const button = view.getByLabelText('项目 Skill')
+  assert.equal(button.hasAttribute('disabled'), false)
+  assert.equal(view.getByLabelText('查看代码与改动').hasAttribute('disabled'), true)
+  fireEvent.click(button)
+  const title = await view.findByText('项目 Skill · 项目一')
+  const drawer = title.closest<HTMLElement>('[role=dialog]')
+  assert.ok(drawer)
+  assert.ok(await within(drawer).findByRole('button', { name: 'project-review' }))
+  assert.deepEqual(requests, ['/kaguya/api/v1/skills?project_id=p1'])
+  fireEvent.click(within(drawer).getByRole('button', { name: 'Close' }))
+  fireEvent.click(view.getByRole('radio', { name: '对话' }))
+  await waitFor(() => assert.equal(view.queryByLabelText('项目 Skill'), null))
+  fireEvent.click(view.getByLabelText('本轮 Skill'))
+  const candidate = await view.findByRole('checkbox', { name: /shared-review/ })
+  fireEvent.click(candidate)
+  assert.ok(within(view.getByLabelText('已选择的 Skill')).getByText('shared-review · Kaguya 用户'))
+  assert.equal(requests.at(-1), '/kaguya/api/v1/skills/effective')
+})

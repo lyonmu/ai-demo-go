@@ -1,3 +1,4 @@
+import type { SkillCandidate } from '../skills/types'
 import type { Approval, Conversation, PermissionMode, Reference, Turn } from './types'
 import { mergeTitle, titleFromConversation } from './titleMerge'
 
@@ -26,6 +27,8 @@ export interface Session {
   // 只由用户编辑推进；失败恢复不能覆盖之后的草稿或引用选择。
   draftVersion: number
   references: Reference[]
+  skillSelections: SkillCandidate[]
+  skillSelectionRejected: boolean
   // approvals 按 approval_id 保存本轮审批状态；轮次结束或新发送时清空。
   approvals: Map<string, Approval>
   permissionMode: PermissionMode
@@ -37,7 +40,7 @@ export interface Session {
 let nextKey = 0
 
 export function createSession(id = ''): Session {
-  return { key: `session-${++nextKey}`, id, draft: '', draftVersion: 0, references: [], approvals: new Map(), permissionMode: 'full_access', modelId: '', turns: [], page: 1, totalPages: 0, initialEnd: true, loading: false, streaming: false, error: '', opVersion: 0 }
+  return { key: `session-${++nextKey}`, id, draft: '', draftVersion: 0, references: [], skillSelections: [], skillSelectionRejected: false, approvals: new Map(), permissionMode: 'full_access', modelId: '', turns: [], page: 1, totalPages: 0, initialEnd: true, loading: false, streaming: false, error: '', opVersion: 0 }
 }
 
 /** 服务器权限模式仅接受稳定枚举，未知值保持本地选择。 */

@@ -53,7 +53,7 @@ export function fetchApprovals(id: string, signal?: AbortSignal) {
 export function deleteConversation(id: string) {
   return del(`${PATH}/${encodeURIComponent(id)}`)
 }
-export async function streamChat(id: string, messages: string, signal: AbortSignal, onFrame: (frame: ChatFrame) => void, modelId?: string, projectId?: string, references: Reference[] = [], permissionMode?: string, onErrorAudit?: ConversationSSEOptions['onErrorAudit']) {
+export async function streamChat(id: string, messages: string, signal: AbortSignal, onFrame: (frame: ChatFrame) => void, modelId?: string, projectId?: string, references: Reference[] = [], permissionMode?: string, onErrorAudit?: ConversationSSEOptions['onErrorAudit'], skillIds: string[] = []) {
   const body = await openStream('/v1/chat/sse', {
     method: 'POST',
     signal,
@@ -63,6 +63,7 @@ export async function streamChat(id: string, messages: string, signal: AbortSign
       model_id: modelId || undefined,
       project_id: projectId || undefined,
       references: projectId && references.length ? references : undefined,
+      skill_ids: skillIds.length ? skillIds : undefined,
       permission_mode: !id && permissionMode ? permissionMode : undefined,
     },
   })
