@@ -1598,6 +1598,180 @@ definitions:
       truncated:
         type: boolean
     type: object
+  skill.Candidate:
+    properties:
+      description:
+        type: string
+      id:
+        type: string
+      name:
+        type: string
+      relative_dir:
+        type: string
+      source:
+        enum:
+        - project
+        - user
+        - shared
+        type: string
+    type: object
+  skill.CreateReq:
+    properties:
+      body:
+        maxLength: 65536
+        type: string
+      description:
+        maxLength: 1024
+        type: string
+      name:
+        maxLength: 64
+        type: string
+      operation:
+        enum:
+        - create
+        - copy
+        type: string
+      project_id:
+        maxLength: 64
+        type: string
+      source:
+        enum:
+        - user
+        - project
+        type: string
+      source_id:
+        type: string
+    required:
+    - operation
+    - source
+    type: object
+  skill.DeleteResp:
+    properties:
+      cleanup_failed:
+        type: boolean
+      removed:
+        type: boolean
+    type: object
+  skill.DetailResp:
+    properties:
+      can_delete:
+        type: boolean
+      description:
+        type: string
+      diagnostic:
+        $ref: '#/definitions/skill.Diagnostic'
+      document:
+        type: string
+      enabled:
+        type: boolean
+      fallback:
+        $ref: '#/definitions/skill.Candidate'
+      id:
+        type: string
+      name:
+        type: string
+      project_id:
+        type: string
+      relative_dir:
+        type: string
+      revision:
+        type: string
+      shadowed_by:
+        $ref: '#/definitions/skill.Candidate'
+      source:
+        enum:
+        - project
+        - user
+        - shared
+        type: string
+      status:
+        enum:
+        - active
+        - disabled
+        - shadowed
+        - invalid
+        type: string
+    type: object
+  skill.Diagnostic:
+    properties:
+      code:
+        type: string
+      message:
+        type: string
+      root:
+        type: string
+      source:
+        enum:
+        - project
+        - user
+        - shared
+        type: string
+    type: object
+  skill.EffectiveResp:
+    properties:
+      diagnostics:
+        items:
+          $ref: '#/definitions/skill.Diagnostic'
+        type: array
+      items:
+        items:
+          $ref: '#/definitions/skill.Candidate'
+        type: array
+    type: object
+  skill.Item:
+    properties:
+      can_delete:
+        type: boolean
+      description:
+        type: string
+      diagnostic:
+        $ref: '#/definitions/skill.Diagnostic'
+      enabled:
+        type: boolean
+      fallback:
+        $ref: '#/definitions/skill.Candidate'
+      id:
+        type: string
+      name:
+        type: string
+      project_id:
+        type: string
+      relative_dir:
+        type: string
+      shadowed_by:
+        $ref: '#/definitions/skill.Candidate'
+      source:
+        enum:
+        - project
+        - user
+        - shared
+        type: string
+      status:
+        enum:
+        - active
+        - disabled
+        - shadowed
+        - invalid
+        type: string
+    type: object
+  skill.ListResp:
+    properties:
+      diagnostics:
+        items:
+          $ref: '#/definitions/skill.Diagnostic'
+        type: array
+      items:
+        items:
+          $ref: '#/definitions/skill.Item'
+        type: array
+    type: object
+  skill.StateReq:
+    properties:
+      enabled:
+        type: boolean
+    required:
+    - enabled
+    type: object
   system.AgentsPathsReq:
     properties:
       paths:
@@ -3456,6 +3630,156 @@ paths:
       summary: 项目分页列表
       tags:
       - Project
+  /v1/skills:
+    get:
+      parameters:
+      - in: query
+        maxLength: 64
+        name: project_id
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.ListResp'
+              type: object
+      summary: 列出全局或项目 Skill
+      tags:
+      - Skill
+    post:
+      parameters:
+      - description: 新建内容或复制来源与目标
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/skill.CreateReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.Item'
+              type: object
+      summary: 新建或复制 Skill
+      tags:
+      - Skill
+  /v1/skills/{id}:
+    delete:
+      parameters:
+      - description: Skill ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - in: query
+        maxLength: 64
+        name: project_id
+        type: string
+      - description: 详情接口返回的修订标识
+        in: header
+        name: If-Match
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.DeleteResp'
+              type: object
+      summary: 删除用户或项目 Skill
+      tags:
+      - Skill
+    get:
+      parameters:
+      - description: Skill ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - in: query
+        maxLength: 64
+        name: project_id
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.DetailResp'
+              type: object
+      summary: 预览 Skill 正文
+      tags:
+      - Skill
+  /v1/skills/{id}/state:
+    put:
+      parameters:
+      - description: Skill ID
+        in: path
+        name: id
+        required: true
+        type: string
+      - in: query
+        maxLength: 64
+        name: project_id
+        type: string
+      - description: 启停状态
+        in: body
+        name: data
+        required: true
+        schema:
+          $ref: '#/definitions/skill.StateReq'
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.Item'
+              type: object
+      summary: 启用或停用 Skill
+      tags:
+      - Skill
+  /v1/skills/effective:
+    get:
+      parameters:
+      - in: query
+        maxLength: 64
+        name: conversation_id
+        type: string
+      - in: query
+        maxLength: 64
+        name: project_id
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/skill.EffectiveResp'
+              type: object
+      summary: 列出本轮可用的 Skill
+      tags:
+      - Skill
   /v1/system/info:
     get:
       description: instruction_status 的 generation 表示已接收配置，loaded_generation 表示已发布配置；last_error

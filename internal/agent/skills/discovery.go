@@ -231,15 +231,7 @@ func scanRoot(ctx context.Context, source *Root) ([]Entry, error) {
 }
 
 func readEntry(root *os.Root, source Root, name string) (Entry, bool) {
-	e := Entry{Metadata: Metadata{Name: name}, Root: source, Directory: name, RelativeDir: name}
-	if source.Source == Project {
-		e.ProjectID = source.scope.ProjectID
-		e.WorkspaceKey = digest([]byte(source.scope.ProjectPath))
-		e.RelativeDir = source.Name + "/" + name
-	}
-	key, _ := json.Marshal([]string{string(source.Source), e.ProjectID, e.WorkspaceKey, e.RelativeDir})
-	hash := sha256.Sum256(key)
-	e.ID = base64.RawURLEncoding.EncodeToString(hash[:])
+	e := source.Entry(name)
 	invalid := func(message string) (Entry, bool) {
 		e.Invalid, e.Diagnostic = true, message
 		return e, true
@@ -254,10 +246,11 @@ func readEntry(root *os.Root, source Root, name string) (Entry, bool) {
 		return invalid("Skill 包必须是可访问的真实目录")
 	}
 	defer pkg.Close()
-	if _, err = pkg.Lstat(InstallMarker); err == nil {
+	_, markerErr := pkg.Lstat(InstallMarker)
+	e.fileInfo, err = pkg.Lstat(Manifest)
+	if markerErr == nil {
 		return invalid("Skill 尚未安装完成")
 	}
-	e.fileInfo, err = pkg.Lstat(Manifest)
 	if errors.Is(err, fs.ErrNotExist) {
 		return Entry{}, false
 	}
@@ -370,4 +363,82 @@ func (e Entry) Revalidate() error {
 		return fmt.Errorf("%w: SKILL.md", ErrChanged)
 	}
 	return nil
+}
+
+// OpenWritableRoot creates a managed source when necessary and returns a pinned handle.
+// The caller holds the project/workspace mutation gate.
+func (s Scope) OpenWritableRoot(source Source) (Root, *os.Root, error) {
+	root := Root{Source: source, scope: s}
+	switch source {
+	case User:
+		root.Name = ".kaguya/skills"
+	case Project:
+		names, err := projectRootNames(s)
+		if err != nil {
+			return Root{}, nil, err
+		}
+		root.Name = names[0]
+		for _, name := range names {
+			candidate := Root{Source: Project, Name: name, scope: s}
+			open, err := candidate.Open()
+			if err == nil {
+				candidate.info, err = open.Stat(".")
+				if err != nil {
+					open.Close()
+					return Root{}, nil, err
+				}
+				return candidate, open, nil
+			}
+			if !errors.Is(err, fs.ErrNotExist) {
+				return Root{}, nil, err
+			}
+		}
+	default:
+		return Root{}, nil, ErrInvalid
+	}
+	home, err := os.OpenRoot(s.Home)
+	if err != nil {
+		return Root{}, nil, err
+	}
+	defer home.Close()
+	parentPath, err := filepath.Rel(s.Home, filepath.Dir(root.Path()))
+	if err != nil {
+		return Root{}, nil, err
+	}
+	parent, err := openRelativeDir(home, parentPath, nil, source == User)
+	if err != nil {
+		return Root{}, nil, err
+	}
+	defer parent.Close()
+	name := filepath.Base(root.Path())
+	if err = parent.Mkdir(name, 0700); err != nil && !errors.Is(err, fs.ErrExist) {
+		return Root{}, nil, err
+	}
+	open, err := openDir(parent, name, nil)
+	if err != nil {
+		return Root{}, nil, err
+	}
+	root.info, err = open.Stat(".")
+	if err != nil {
+		open.Close()
+		return Root{}, nil, err
+	}
+	return root, open, nil
+}
+
+func (r Root) Entry(directory string) Entry {
+	e := Entry{Metadata: Metadata{Name: directory}, Root: r, Directory: directory, RelativeDir: directory}
+	if r.Source == Project {
+		e.ProjectID = r.scope.ProjectID
+		e.WorkspaceKey = digest([]byte(r.scope.ProjectPath))
+		e.RelativeDir = r.Name + "/" + directory
+	}
+	key, _ := json.Marshal([]string{string(r.Source), e.ProjectID, e.WorkspaceKey, e.RelativeDir})
+	hash := sha256.Sum256(key)
+	e.ID = base64.RawURLEncoding.EncodeToString(hash[:])
+	return e
+}
+
+func (e Entry) CanDelete() bool {
+	return e.Root.Source != Shared && e.dirInfo != nil && e.dirInfo.IsDir()
 }

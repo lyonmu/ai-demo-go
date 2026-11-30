@@ -4,5 +4,6 @@ type V1Router struct {
 	ChatRouter
 	ProjectRouter
 	SystemRouter
+	SkillRouter
 	MemoryRouter
 }

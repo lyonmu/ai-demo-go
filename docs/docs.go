@@ -1953,6 +1953,264 @@ const docTemplate = `{
                 }
             }
         },
+        "/v1/skills": {
+            "get": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "列出全局或项目 Skill",
+                "parameters": [
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "project_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.ListResp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "新建或复制 Skill",
+                "parameters": [
+                    {
+                        "description": "新建内容或复制来源与目标",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/skill.CreateReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/skills/effective": {
+            "get": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "列出本轮可用的 Skill",
+                "parameters": [
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "conversation_id",
+                        "in": "query"
+                    },
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "project_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.EffectiveResp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/skills/{id}": {
+            "get": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "预览 Skill 正文",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Skill ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "project_id",
+                        "in": "query"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.DetailResp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "删除用户或项目 Skill",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Skill ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "project_id",
+                        "in": "query"
+                    },
+                    {
+                        "type": "string",
+                        "description": "详情接口返回的修订标识",
+                        "name": "If-Match",
+                        "in": "header",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.DeleteResp"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
+        "/v1/skills/{id}/state": {
+            "put": {
+                "tags": [
+                    "Skill"
+                ],
+                "summary": "启用或停用 Skill",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "Skill ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    },
+                    {
+                        "maxLength": 64,
+                        "type": "string",
+                        "name": "project_id",
+                        "in": "query"
+                    },
+                    {
+                        "description": "启停状态",
+                        "name": "data",
+                        "in": "body",
+                        "required": true,
+                        "schema": {
+                            "$ref": "#/definitions/skill.StateReq"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "$ref": "#/definitions/skill.Item"
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/v1/system/info": {
             "get": {
                 "description": "instruction_status 的 generation 表示已接收配置，loaded_generation 表示已发布配置；last_error 为脱敏失败原因，不返回指令正文。",
@@ -5548,6 +5806,261 @@ const docTemplate = `{
                     "type": "string"
                 },
                 "truncated": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "skill.Candidate": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "relative_dir": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "user",
+                        "shared"
+                    ]
+                }
+            }
+        },
+        "skill.CreateReq": {
+            "type": "object",
+            "required": [
+                "operation",
+                "source"
+            ],
+            "properties": {
+                "body": {
+                    "type": "string",
+                    "maxLength": 65536
+                },
+                "description": {
+                    "type": "string",
+                    "maxLength": 1024
+                },
+                "name": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "operation": {
+                    "type": "string",
+                    "enum": [
+                        "create",
+                        "copy"
+                    ]
+                },
+                "project_id": {
+                    "type": "string",
+                    "maxLength": 64
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "user",
+                        "project"
+                    ]
+                },
+                "source_id": {
+                    "type": "string"
+                }
+            }
+        },
+        "skill.DeleteResp": {
+            "type": "object",
+            "properties": {
+                "cleanup_failed": {
+                    "type": "boolean"
+                },
+                "removed": {
+                    "type": "boolean"
+                }
+            }
+        },
+        "skill.DetailResp": {
+            "type": "object",
+            "properties": {
+                "can_delete": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "diagnostic": {
+                    "$ref": "#/definitions/skill.Diagnostic"
+                },
+                "document": {
+                    "type": "string"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "fallback": {
+                    "$ref": "#/definitions/skill.Candidate"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "relative_dir": {
+                    "type": "string"
+                },
+                "revision": {
+                    "type": "string"
+                },
+                "shadowed_by": {
+                    "$ref": "#/definitions/skill.Candidate"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "user",
+                        "shared"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "disabled",
+                        "shadowed",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "skill.Diagnostic": {
+            "type": "object",
+            "properties": {
+                "code": {
+                    "type": "string"
+                },
+                "message": {
+                    "type": "string"
+                },
+                "root": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "user",
+                        "shared"
+                    ]
+                }
+            }
+        },
+        "skill.EffectiveResp": {
+            "type": "object",
+            "properties": {
+                "diagnostics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/skill.Diagnostic"
+                    }
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/skill.Candidate"
+                    }
+                }
+            }
+        },
+        "skill.Item": {
+            "type": "object",
+            "properties": {
+                "can_delete": {
+                    "type": "boolean"
+                },
+                "description": {
+                    "type": "string"
+                },
+                "diagnostic": {
+                    "$ref": "#/definitions/skill.Diagnostic"
+                },
+                "enabled": {
+                    "type": "boolean"
+                },
+                "fallback": {
+                    "$ref": "#/definitions/skill.Candidate"
+                },
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "project_id": {
+                    "type": "string"
+                },
+                "relative_dir": {
+                    "type": "string"
+                },
+                "shadowed_by": {
+                    "$ref": "#/definitions/skill.Candidate"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "user",
+                        "shared"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "active",
+                        "disabled",
+                        "shadowed",
+                        "invalid"
+                    ]
+                }
+            }
+        },
+        "skill.ListResp": {
+            "type": "object",
+            "properties": {
+                "diagnostics": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/skill.Diagnostic"
+                    }
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/skill.Item"
+                    }
+                }
+            }
+        },
+        "skill.StateReq": {
+            "type": "object",
+            "required": [
+                "enabled"
+            ],
+            "properties": {
+                "enabled": {
                     "type": "boolean"
                 }
             }

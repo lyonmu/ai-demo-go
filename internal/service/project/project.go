@@ -193,6 +193,8 @@ func (s *ProjectSvc) Save(ctx context.Context, id string, req *dto.SaveReq) (*dt
 	if id == "" {
 		row, err = db.EntClient.KaguyaProject.Create().SetName(name).SetPath(path).SetDescription(req.Description).Save(ctx)
 	} else {
+		unlock := LockWorkspaceMutation(id)
+		defer unlock()
 		var tx *ent.Tx
 		tx, err = db.EntClient.Tx(ctx)
 		if err != nil {
@@ -241,6 +243,8 @@ func Lock(ctx context.Context, client *ent.Client, id string) error {
 	return nil
 }
 func (s *ProjectSvc) Delete(ctx context.Context, id string) error {
+	unlock := LockWorkspaceMutation(id)
+	defer unlock()
 	tx, err := db.EntClient.Tx(ctx)
 	if err != nil {
 		return err

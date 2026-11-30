@@ -1,0 +1,125 @@
+package skill
+
+import (
+	"errors"
+	"os"
+	"path/filepath"
+	"testing"
+
+	"github.com/lyonmu/kaguya/internal/agent/skills"
+	"github.com/lyonmu/kaguya/internal/db"
+	dto "github.com/lyonmu/kaguya/internal/dto/skill"
+	"github.com/lyonmu/kaguya/internal/global"
+	projectsvc "github.com/lyonmu/kaguya/internal/service/project"
+	"go.uber.org/zap"
+)
+
+func TestSkillManagedPackages(t *testing.T) {
+	cfg := setupSkillDB(t)
+	ctx := t.Context()
+	svc := Service{}
+	home := filepath.Dir(cfg.Path)
+	shared := filepath.Join(home, ".agents/skills/check")
+	if err := os.MkdirAll(filepath.Join(shared, "references"), 0700); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, data string) {
+		t.Helper()
+		if err := os.WriteFile(name, []byte(data), 0600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(filepath.Join(shared, skills.Manifest), "---\nname: check\ndescription: Check changes\n---\nCheck.\n")
+	write(filepath.Join(shared, "references", "notes.md"), "fixture")
+	list, err := svc.List(ctx, "")
+	if err != nil || len(list.Items) != 1 || list.Items[0].CanDelete {
+		t.Fatalf("shared list=%+v err=%v", list, err)
+	}
+	original := list.Items[0]
+	if _, err := svc.Delete(ctx, "", original.ID, "any"); !errors.Is(err, ErrReadOnly) {
+		t.Fatalf("shared remove: %v", err)
+	}
+	if _, err := svc.SetEnabled(ctx, "", original.ID, true); err != nil {
+		t.Fatal(err)
+	}
+	req := dto.CreateReq{Operation: "copy", Source: "user", SourceID: original.ID}
+	created, err := svc.Create(ctx, req)
+	if err != nil || created.Enabled || created.Status != "disabled" {
+		t.Fatalf("create=%+v err=%v", created, err)
+	}
+	file := filepath.Join(home, ".kaguya/skills/check/references/notes.md")
+	if raw, err := os.ReadFile(file); err != nil || string(raw) != "fixture" {
+		t.Fatalf("copied attachment %q: %v", raw, err)
+	}
+	if _, err := svc.Create(ctx, req); !errors.Is(err, ErrConflict) {
+		t.Fatalf("copy conflict: %v", err)
+	}
+	item, err := svc.SetEnabled(ctx, "", created.ID, true)
+	if err != nil || item.Fallback == nil || item.Fallback.ID != original.ID {
+		t.Fatalf("enable=%+v err=%v", item, err)
+	}
+	preview, err := svc.Detail(ctx, "", created.ID)
+	if err != nil || preview.Revision == "" || preview.Document == "" {
+		t.Fatalf("preview=%+v err=%v", preview, err)
+	}
+	write(filepath.Join(home, ".kaguya/skills/check", skills.Manifest), preview.Document+"edited by owner")
+	if _, err := svc.Delete(ctx, "", created.ID, preview.Revision); !errors.Is(err, ErrConflict) {
+		t.Fatalf("delete did not detect change: %v", err)
+	}
+	preview, err = svc.Detail(ctx, "", created.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if result, err := svc.Delete(ctx, "", created.ID, preview.Revision); err != nil || !result.Removed || result.CleanupFailed {
+		t.Fatalf("delete=%+v err=%v", result, err)
+	}
+	effective, err := svc.Effective(ctx, dto.EffectiveReq{})
+	if err != nil || len(effective.Items) != 1 || effective.Items[0].ID != original.ID {
+		t.Fatalf("fallback=%+v err=%v", effective, err)
+	}
+}
+
+func TestSkillProjectWorkspaceMove(t *testing.T) {
+	cfg := setupSkillDB(t)
+	ctx := t.Context()
+	home := filepath.Dir(cfg.Path)
+	logger := global.Logger
+	global.Logger = zap.NewNop()
+	t.Cleanup(func() { global.Logger = logger })
+	first, next := filepath.Join(home, "first"), filepath.Join(home, "next")
+	for _, dir := range []string{first, next} {
+		if err := os.Mkdir(dir, 0700); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := db.EntClient.KaguyaProject.Create().SetID("1").SetName("project").SetPath(first).Exec(ctx); err != nil {
+		t.Fatal(err)
+	}
+	svc := Service{}
+	item, err := svc.Create(ctx, dto.CreateReq{Operation: "create", Source: "project", ProjectID: "1", Name: "check", Description: "Check changes", Body: "Check."})
+	if err != nil || item.RelativeDir != ".skill/check" {
+		t.Fatalf("project create=%+v err=%v", item, err)
+	}
+	entry, _, err := svc.find(ctx, "1", item.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := db.EntClient.KaguyaProject.UpdateOneID("1").SetPath(next).Exec(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if err := revalidate(ctx, entry); !errors.Is(err, ErrConflict) {
+		t.Fatalf("project move: %v", err)
+	}
+	if _, err := svc.SetEnabled(ctx, "", item.ID, true); !errors.Is(err, ErrNotFound) {
+		t.Fatalf("cross-scope enable: %v", err)
+	}
+	if err := (&projectsvc.ProjectSvc{}).Delete(ctx, "1"); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := svc.List(ctx, "1"); !errors.Is(err, projectsvc.ErrNotFound) {
+		t.Fatalf("deleted project scope: %v", err)
+	}
+	if _, err := os.Stat(filepath.Join(first, ".skill/check", skills.Manifest)); err != nil {
+		t.Fatalf("project package should remain on disk: %v", err)
+	}
+}

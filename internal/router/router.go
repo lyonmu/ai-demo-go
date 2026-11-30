@@ -35,6 +35,7 @@ func InitRouter(e *gin.Engine) {
 	v1route.InitChatRouter(group, v1api)
 	v1route.InitProjectRouter(group, v1api)
 	v1route.InitSystemRouter(group, v1api)
+	v1route.InitSkillRouter(group, v1api)
 	if features.Memory {
 		v1route.InitMemoryRouter(group, v1api)
 	} // 暂停记忆 API，避免隐藏界面后仍能触发整理。
