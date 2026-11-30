@@ -31,7 +31,7 @@ for (const [key, value] of Object.entries(globals)) Object.defineProperty(global
 // 图表用桩实现替代 ECharts，直接断言下发给图表的配置。
 const options: Record<string, any>[] = []
 mock.module('echarts/core', () => ({ init: () => ({ setOption: (option: Record<string, any>) => { options.push(option) }, resize() {}, dispose() {} }), use: () => {} }))
-const { render, cleanup, waitFor, act } = await import('@testing-library/react')
+const { render, cleanup, waitFor, act, fireEvent } = await import('@testing-library/react')
 const { theme } = await import('antd')
 const { TokenUsagePage } = await import('./TokenUsagePage')
 const originalFetch = globalThis.fetch
@@ -40,8 +40,8 @@ const usage = {
   background_tokens: 120, unknown_calls: 2,
   total_tokens: 3700, conversations: 1, peak_tokens: 3600, peak_tokens_date: '2025-01-01', peak_conversations: 1, peak_conversations_date: '2025-01-01',
   days: [{ date: '2025-09-13', total_tokens: 10, conversations: 1 }, { date: '2026-09-12', total_tokens: 500, conversations: 1 }],
-  models: [{ id: 'm', name: 'model', provider_id: 'p', provider_name: 'provider', input_tokens: 1, output_tokens: 1, reasoning_tokens: 1, cached_tokens: 1, cache_creation_tokens: 0, total_tokens: 4 }],
-  providers: [],
+  models: [{ id: 'm', name: 'model', provider_id: 'p', provider_name: 'provider', input_tokens: 50, output_tokens: 22, reasoning_tokens: 8, cached_tokens: 20, total_tokens: 100 }],
+  providers: [{ id: 'p', name: 'provider', provider_id: 'p', provider_name: 'provider', input_tokens: 70, output_tokens: 28, reasoning_tokens: 12, cached_tokens: 30, total_tokens: 140 }],
 }
 async function resizeComposition(width: number) {
   const observers = resizeObservers.filter(observer => observer.targets.some(target => target.classList.contains('token-usage-composition')))
@@ -115,4 +115,14 @@ it('includes background consumption and explicitly reports unknown usage', async
   await view.findByText(/所选时间段包含后台任务 120 Token/)
   assert.ok(view.getByText(/另有 2 次后台调用未返回可确认用量/))
   assert.equal(view.queryByText(/不含标题任务/), null)
+})
+
+it('shows the four usage series by model and provider', async () => {
+  globalThis.fetch = (async () => Response.json({ code: 100000, data: usage })) as typeof fetch
+  const view = render(<TokenUsagePage />)
+  const series = () => options.filter(option => option.series?.[0]?.type === 'bar').at(-1)?.series.map((entry: { name: string; data: number[] }) => [entry.name, entry.data])
+  await waitFor(() => assert.deepEqual(series(), [['输入', [50]], ['输出', [22]], ['思考', [8]], ['缓存读取', [20]]]))
+  assert.equal(view.queryByText(/缓存写入/), null)
+  fireEvent.click(view.getByText('按厂商'))
+  await waitFor(() => assert.deepEqual(series(), [['输入', [70]], ['输出', [28]], ['思考', [12]], ['缓存读取', [30]]]))
 })

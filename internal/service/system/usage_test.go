@@ -75,7 +75,7 @@ func insertUsageTurn(ctx context.Context, t *testing.T, index int64, date time.T
 	_, err := db.EntClient.KaguyaChatTurn.Create().SetConversationID("usage").SetTurnIndex(index).
 		SetUserContent("question").SetProviderID(provider).SetProviderName(provider).SetModelID("same-api-id").SetModelName("model").SetAPIProtocol("openai").
 		SetStartedAt(date).SetFinishedAt(date).SetDurationMs(0).SetToolCalls(0).SetFinishReason("stop").
-		SetInputTokens(total - 40).SetOutputTokens(30).SetReasoningTokens(10).SetCachedTokens(5).SetTotalTokens(total).SetMessages([]fantasy.Message{}).Save(ctx)
+		SetInputTokens(total - 40).SetOutputTokens(30).SetReasoningTokens(10).SetCachedTokens(5).SetCacheCreationTokens(5).SetTotalTokens(total).SetMessages([]fantasy.Message{}).Save(ctx)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -187,7 +187,7 @@ func TestTokenUsageCompositionIsAllTimeAndLimited(t *testing.T) {
 		t.Fatalf("composition follows range: %+v", narrow)
 	}
 	for _, row := range got.Models {
-		if row.InputTokens+row.OutputTokens+row.ReasoningTokens+row.CachedTokens != row.TotalTokens || row.OutputTokens != row.ReasoningTokens*2 {
+		if row.InputTokens != row.TotalTokens-35 || row.InputTokens+row.OutputTokens+row.ReasoningTokens+row.CachedTokens != row.TotalTokens || row.OutputTokens != row.ReasoningTokens*2 {
 			t.Fatalf("overlapping composition=%+v", row)
 		}
 	}

@@ -334,9 +334,9 @@ Titled “Token 使用分析” (Token usage analytics), with a date-range picke
 - **Summary cards** (follow the date range): total tokens, daily token peak, total conversations (distinct active conversations), and daily conversation peak.
 - **Background-task note**: shows how many tokens background tasks consumed in the range; when background calls returned no confirmable usage, their count is shown and excluded from known totals.
 - **Token activity**: always covers the last year in UTC, with daily / weekly / monthly aggregation; the heatmap is colored in quantile buckets and shows exact values on hover.
-- **Token composition**: uses all history to show the top ten entries, switchable between by-model and by-provider; a stacked bar chart separates input, output, reasoning, cache reads, and cache writes.
+- **Token composition**: uses all history to show the top ten entries, switchable between by-model and by-provider, with four stacked categories for input, output, reasoning, and cache reads.
 
-The five token categories are counted separately. Input excludes cache reads and writes, and output excludes reasoning. Recorded usage covers chat turns, context summaries, title tasks, model tests, and historical memory calls; failed or canceled calls count when their usage is known; deleting conversations does not remove consumption; calls without returned usage are never given invented token counts; previously unrecorded usage cannot be backfilled. Conversation counts still count distinct conversations with completed turns.
+The four categories sum to total usage. Input includes cache writes and excludes cache reads. Output excludes reasoning. Recorded usage covers chat turns, context summaries, title tasks, model tests, and historical memory calls; failed or canceled calls count when their usage is known; deleting conversations does not remove consumption; calls without returned usage are never given invented token counts; previously unrecorded usage cannot be backfilled. Conversation counts still count distinct conversations with completed turns.
 
 ## 7. Runtime behavior and limits
 
