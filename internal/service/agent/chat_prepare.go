@@ -23,6 +23,9 @@ func prepareChatStep(c *contextCompactor, prompt *chatPrompt, state *chatPrepara
 		if err := ctx.Err(); err != nil {
 			return ctx, fantasy.PrepareStepResult{}, err
 		}
+		skillContext, skillTokens := prompt.skills.snapshot()
+		c.skillTokens = skillTokens
+		c.fingerprint.skillLoaded = c.fingerprint.skillLoaded || skillTokens > 0
 		nextCtx, prepared, err := c.prepare(ctx, opts)
 		if err != nil {
 			return nextCtx, prepared, err
@@ -54,7 +57,7 @@ func prepareChatStep(c *contextCompactor, prompt *chatPrompt, state *chatPrepara
 				if c.window <= 0 {
 					c.seen = len(opts.Messages)
 				}
-				if c.window > 0 && estimateMessages(messages)+c.toolTokens+c.transientTokens >= c.thresholdTokens() {
+				if c.window > 0 && estimateMessages(messages)+c.toolTokens+c.transientTokens+c.skillTokens >= c.thresholdTokens() {
 					return nextCtx, fantasy.PrepareStepResult{}, ErrContextBudgetExceeded
 				}
 			}
@@ -72,6 +75,12 @@ func prepareChatStep(c *contextCompactor, prompt *chatPrompt, state *chatPrepara
 			return nextCtx, fantasy.PrepareStepResult{}, err
 		}
 		prepared.Messages = InjectMemory(messages, prompt.memory.renderTransient(ctx))
+		if skillContext != "" {
+			prepared.Messages = InjectMemory(prepared.Messages, skillContext)
+			if c.window > 0 && estimateMessages(prepared.Messages)+c.toolTokens >= c.thresholdTokens() {
+				return nextCtx, fantasy.PrepareStepResult{}, ErrContextBudgetExceeded
+			}
+		}
 		if err := ctx.Err(); err != nil {
 			return nextCtx, fantasy.PrepareStepResult{}, err
 		}

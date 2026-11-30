@@ -84,6 +84,8 @@ const (
 	FieldGlobalInstructionHash = "global_instruction_hash"
 	// FieldGlobalInstructionVersion holds the string denoting the global_instruction_version field in the database.
 	FieldGlobalInstructionVersion = "global_instruction_version"
+	// FieldSkillSelections holds the string denoting the skill_selections field in the database.
+	FieldSkillSelections = "skill_selections"
 	// FieldReferenceSummary holds the string denoting the reference_summary field in the database.
 	FieldReferenceSummary = "reference_summary"
 	// FieldMessages holds the string denoting the messages field in the database.
@@ -147,6 +149,7 @@ var Columns = []string{
 	FieldPermissionMode,
 	FieldGlobalInstructionHash,
 	FieldGlobalInstructionVersion,
+	FieldSkillSelections,
 	FieldReferenceSummary,
 	FieldMessages,
 }

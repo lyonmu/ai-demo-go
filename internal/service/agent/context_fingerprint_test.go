@@ -162,7 +162,7 @@ func TestContextFingerprintPersistenceAndInvalidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	row, err = client.KaguyaChatTurn.Get(ctx, running.ID)
-	if err != nil || row.ContextFingerprintVersion != 2 || row.ContextFingerprint == nil || *row.ContextFingerprint != initial.fingerprint.digest() {
+	if err != nil || row.ContextFingerprintVersion != contextFingerprintVersion || row.ContextFingerprint == nil || *row.ContextFingerprint != initial.fingerprint.digest() {
 		t.Fatalf("running fingerprint persistence failed: %v", err)
 	}
 }

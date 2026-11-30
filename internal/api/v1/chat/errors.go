@@ -38,6 +38,8 @@ func mapChatError(err error, operation dtocode.Response) dtocode.Response {
 		return dtocode.ApprovalNotFound
 	case errors.Is(err, serviceagent.ErrApprovalConflict):
 		return dtocode.ApprovalConflict
+	case errors.Is(err, serviceagent.ErrSkillSelection):
+		return dtocode.SkillSelectionFailed
 	case errors.Is(err, serviceagent.ErrReferenceInvalid):
 		return dtocode.ReferenceInvalid
 	case errors.Is(err, serviceagent.ErrReferenceReadFailure):

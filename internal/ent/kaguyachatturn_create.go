@@ -344,6 +344,12 @@ func (_c *KaguyaChatTurnCreate) SetNillableGlobalInstructionVersion(v *int64) *K
 	return _c
 }
 
+// SetSkillSelections sets the "skill_selections" field.
+func (_c *KaguyaChatTurnCreate) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnCreate {
+	_c.mutation.SetSkillSelections(v)
+	return _c
+}
+
 // SetReferenceSummary sets the "reference_summary" field.
 func (_c *KaguyaChatTurnCreate) SetReferenceSummary(v chat.TurnReferenceSummary) *KaguyaChatTurnCreate {
 	_c.mutation.SetReferenceSummary(v)
@@ -826,6 +832,10 @@ func (_c *KaguyaChatTurnCreate) createSpec() (*KaguyaChatTurn, *sqlgraph.CreateS
 	if value, ok := _c.mutation.GlobalInstructionVersion(); ok {
 		_spec.SetField(kaguyachatturn.FieldGlobalInstructionVersion, field.TypeInt64, value)
 		_node.GlobalInstructionVersion = &value
+	}
+	if value, ok := _c.mutation.SkillSelections(); ok {
+		_spec.SetField(kaguyachatturn.FieldSkillSelections, field.TypeJSON, value)
+		_node.SkillSelections = value
 	}
 	if value, ok := _c.mutation.ReferenceSummary(); ok {
 		_spec.SetField(kaguyachatturn.FieldReferenceSummary, field.TypeJSON, value)
@@ -1445,6 +1455,24 @@ func (u *KaguyaChatTurnUpsert) AddGlobalInstructionVersion(v int64) *KaguyaChatT
 // ClearGlobalInstructionVersion clears the value of the "global_instruction_version" field.
 func (u *KaguyaChatTurnUpsert) ClearGlobalInstructionVersion() *KaguyaChatTurnUpsert {
 	u.SetNull(kaguyachatturn.FieldGlobalInstructionVersion)
+	return u
+}
+
+// SetSkillSelections sets the "skill_selections" field.
+func (u *KaguyaChatTurnUpsert) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpsert {
+	u.Set(kaguyachatturn.FieldSkillSelections, v)
+	return u
+}
+
+// UpdateSkillSelections sets the "skill_selections" field to the value that was provided on create.
+func (u *KaguyaChatTurnUpsert) UpdateSkillSelections() *KaguyaChatTurnUpsert {
+	u.SetExcluded(kaguyachatturn.FieldSkillSelections)
+	return u
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (u *KaguyaChatTurnUpsert) ClearSkillSelections() *KaguyaChatTurnUpsert {
+	u.SetNull(kaguyachatturn.FieldSkillSelections)
 	return u
 }
 
@@ -2142,6 +2170,27 @@ func (u *KaguyaChatTurnUpsertOne) UpdateGlobalInstructionVersion() *KaguyaChatTu
 func (u *KaguyaChatTurnUpsertOne) ClearGlobalInstructionVersion() *KaguyaChatTurnUpsertOne {
 	return u.Update(func(s *KaguyaChatTurnUpsert) {
 		s.ClearGlobalInstructionVersion()
+	})
+}
+
+// SetSkillSelections sets the "skill_selections" field.
+func (u *KaguyaChatTurnUpsertOne) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpsertOne {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.SetSkillSelections(v)
+	})
+}
+
+// UpdateSkillSelections sets the "skill_selections" field to the value that was provided on create.
+func (u *KaguyaChatTurnUpsertOne) UpdateSkillSelections() *KaguyaChatTurnUpsertOne {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.UpdateSkillSelections()
+	})
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (u *KaguyaChatTurnUpsertOne) ClearSkillSelections() *KaguyaChatTurnUpsertOne {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.ClearSkillSelections()
 	})
 }
 
@@ -3011,6 +3060,27 @@ func (u *KaguyaChatTurnUpsertBulk) UpdateGlobalInstructionVersion() *KaguyaChatT
 func (u *KaguyaChatTurnUpsertBulk) ClearGlobalInstructionVersion() *KaguyaChatTurnUpsertBulk {
 	return u.Update(func(s *KaguyaChatTurnUpsert) {
 		s.ClearGlobalInstructionVersion()
+	})
+}
+
+// SetSkillSelections sets the "skill_selections" field.
+func (u *KaguyaChatTurnUpsertBulk) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpsertBulk {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.SetSkillSelections(v)
+	})
+}
+
+// UpdateSkillSelections sets the "skill_selections" field to the value that was provided on create.
+func (u *KaguyaChatTurnUpsertBulk) UpdateSkillSelections() *KaguyaChatTurnUpsertBulk {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.UpdateSkillSelections()
+	})
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (u *KaguyaChatTurnUpsertBulk) ClearSkillSelections() *KaguyaChatTurnUpsertBulk {
+	return u.Update(func(s *KaguyaChatTurnUpsert) {
+		s.ClearSkillSelections()
 	})
 }
 

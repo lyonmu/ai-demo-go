@@ -124,7 +124,16 @@ type TurnPreparationUsage struct {
 	Usage           token.NormalizedUsage `json:"usage"`
 }
 
+// SkillSelection identifies an explicitly loaded Skill without its content.
+type SkillSelection struct {
+	ID       string `json:"id"`
+	Name     string `json:"name"`
+	Source   string `json:"source" enums:"project,user,shared"`
+	Revision string `json:"revision"`
+}
+
 type StoredTurn struct {
+	SkillSelections  []SkillSelection          `json:"skill_selections,omitempty"`
 	PreparationUsage *TurnPreparationUsage     `json:"preparation_usage,omitempty"`
 	Approvals        []Approval                `json:"approvals,omitempty"` // 仅安全审计元信息，不含原始参数
 	ID               string                    `json:"id"`                  // 轮次行 ID，保存为记忆时定位来源

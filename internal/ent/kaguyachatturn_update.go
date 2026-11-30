@@ -625,6 +625,24 @@ func (_u *KaguyaChatTurnUpdate) ClearGlobalInstructionVersion() *KaguyaChatTurnU
 	return _u
 }
 
+// SetSkillSelections sets the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdate) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpdate {
+	_u.mutation.SetSkillSelections(v)
+	return _u
+}
+
+// AppendSkillSelections appends value to the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdate) AppendSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpdate {
+	_u.mutation.AppendSkillSelections(v)
+	return _u
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdate) ClearSkillSelections() *KaguyaChatTurnUpdate {
+	_u.mutation.ClearSkillSelections()
+	return _u
+}
+
 // SetReferenceSummary sets the "reference_summary" field.
 func (_u *KaguyaChatTurnUpdate) SetReferenceSummary(v chat.TurnReferenceSummary) *KaguyaChatTurnUpdate {
 	_u.mutation.SetReferenceSummary(v)
@@ -1028,6 +1046,17 @@ func (_u *KaguyaChatTurnUpdate) sqlSave(ctx context.Context) (_node int, err err
 	}
 	if _u.mutation.GlobalInstructionVersionCleared() {
 		_spec.ClearField(kaguyachatturn.FieldGlobalInstructionVersion, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.SkillSelections(); ok {
+		_spec.SetField(kaguyachatturn.FieldSkillSelections, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSkillSelections(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, kaguyachatturn.FieldSkillSelections, value)
+		})
+	}
+	if _u.mutation.SkillSelectionsCleared() {
+		_spec.ClearField(kaguyachatturn.FieldSkillSelections, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ReferenceSummary(); ok {
 		_spec.SetField(kaguyachatturn.FieldReferenceSummary, field.TypeJSON, value)
@@ -1729,6 +1758,24 @@ func (_u *KaguyaChatTurnUpdateOne) ClearGlobalInstructionVersion() *KaguyaChatTu
 	return _u
 }
 
+// SetSkillSelections sets the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdateOne) SetSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpdateOne {
+	_u.mutation.SetSkillSelections(v)
+	return _u
+}
+
+// AppendSkillSelections appends value to the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdateOne) AppendSkillSelections(v []chat.SkillSelection) *KaguyaChatTurnUpdateOne {
+	_u.mutation.AppendSkillSelections(v)
+	return _u
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (_u *KaguyaChatTurnUpdateOne) ClearSkillSelections() *KaguyaChatTurnUpdateOne {
+	_u.mutation.ClearSkillSelections()
+	return _u
+}
+
 // SetReferenceSummary sets the "reference_summary" field.
 func (_u *KaguyaChatTurnUpdateOne) SetReferenceSummary(v chat.TurnReferenceSummary) *KaguyaChatTurnUpdateOne {
 	_u.mutation.SetReferenceSummary(v)
@@ -2162,6 +2209,17 @@ func (_u *KaguyaChatTurnUpdateOne) sqlSave(ctx context.Context) (_node *KaguyaCh
 	}
 	if _u.mutation.GlobalInstructionVersionCleared() {
 		_spec.ClearField(kaguyachatturn.FieldGlobalInstructionVersion, field.TypeInt64)
+	}
+	if value, ok := _u.mutation.SkillSelections(); ok {
+		_spec.SetField(kaguyachatturn.FieldSkillSelections, field.TypeJSON, value)
+	}
+	if value, ok := _u.mutation.AppendedSkillSelections(); ok {
+		_spec.AddModifier(func(u *sql.UpdateBuilder) {
+			sqljson.Append(u, kaguyachatturn.FieldSkillSelections, value)
+		})
+	}
+	if _u.mutation.SkillSelectionsCleared() {
+		_spec.ClearField(kaguyachatturn.FieldSkillSelections, field.TypeJSON)
 	}
 	if value, ok := _u.mutation.ReferenceSummary(); ok {
 		_spec.SetField(kaguyachatturn.FieldReferenceSummary, field.TypeJSON, value)

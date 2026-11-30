@@ -91,6 +91,8 @@ type KaguyaChatTurn struct {
 	GlobalInstructionHash *string `json:"global_instruction_hash,omitempty"`
 	// 本轮全局指令版本；进程内单调递增，跨重启只保证哈希可比
 	GlobalInstructionVersion *int64 `json:"global_instruction_version,omitempty"`
+	// 本轮显式加载的 Skill 标识与版本
+	SkillSelections []chat.SkillSelection `json:"skill_selections,omitempty"`
 	// 本轮引用选择与包含范围摘要；不保存第二份正文
 	ReferenceSummary chat.TurnReferenceSummary `json:"reference_summary,omitempty"`
 	// 仅本轮用户/模型/工具上下文，不含历史前缀；不直接返回前端
@@ -137,7 +139,7 @@ func (*KaguyaChatTurn) scanValues(columns []string) ([]any, error) {
 	values := make([]any, len(columns))
 	for i := range columns {
 		switch columns[i] {
-		case kaguyachatturn.FieldPreparationUsage, kaguyachatturn.FieldContextMessages, kaguyachatturn.FieldMemoryRefs, kaguyachatturn.FieldReferenceSummary, kaguyachatturn.FieldMessages:
+		case kaguyachatturn.FieldPreparationUsage, kaguyachatturn.FieldContextMessages, kaguyachatturn.FieldMemoryRefs, kaguyachatturn.FieldSkillSelections, kaguyachatturn.FieldReferenceSummary, kaguyachatturn.FieldMessages:
 			values[i] = new([]byte)
 		case kaguyachatturn.FieldTurnIndex, kaguyachatturn.FieldDurationMs, kaguyachatturn.FieldToolCalls, kaguyachatturn.FieldInputTokens, kaguyachatturn.FieldOutputTokens, kaguyachatturn.FieldTotalTokens, kaguyachatturn.FieldCachedTokens, kaguyachatturn.FieldReasoningTokens, kaguyachatturn.FieldCacheCreationTokens, kaguyachatturn.FieldContextTokens, kaguyachatturn.FieldContextWindow, kaguyachatturn.FieldContextFingerprintVersion, kaguyachatturn.FieldCompactionCount, kaguyachatturn.FieldGlobalInstructionVersion:
 			values[i] = new(sql.NullInt64)
@@ -381,6 +383,14 @@ func (_m *KaguyaChatTurn) assignValues(columns []string, values []any) error {
 				_m.GlobalInstructionVersion = new(int64)
 				*_m.GlobalInstructionVersion = value.Int64
 			}
+		case kaguyachatturn.FieldSkillSelections:
+			if value, ok := values[i].(*[]byte); !ok {
+				return fmt.Errorf("unexpected type %T for field skill_selections", values[i])
+			} else if value != nil && len(*value) > 0 {
+				if err := json.Unmarshal(*value, &_m.SkillSelections); err != nil {
+					return fmt.Errorf("unmarshal field skill_selections: %w", err)
+				}
+			}
 		case kaguyachatturn.FieldReferenceSummary:
 			if value, ok := values[i].(*[]byte); !ok {
 				return fmt.Errorf("unexpected type %T for field reference_summary", values[i])
@@ -554,6 +564,9 @@ func (_m *KaguyaChatTurn) String() string {
 		builder.WriteString("global_instruction_version=")
 		builder.WriteString(fmt.Sprintf("%v", *v))
 	}
+	builder.WriteString(", ")
+	builder.WriteString("skill_selections=")
+	builder.WriteString(fmt.Sprintf("%v", _m.SkillSelections))
 	builder.WriteString(", ")
 	builder.WriteString("reference_summary=")
 	builder.WriteString(fmt.Sprintf("%v", _m.ReferenceSummary))

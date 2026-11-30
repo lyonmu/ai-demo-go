@@ -18,6 +18,7 @@ type ChatResp struct {
 	MemoryUnavailable bool                    `json:"memory_unavailable,omitempty"` // 长期记忆检索暂不可用的非致命状态，不改变无记忆语义
 	Chat              Chat                    `json:"chat"`                         // 对话信息
 	Approval          *Approval               `json:"approval,omitempty"`           // 审批状态；仅 flag=approval 帧携带
+	SkillSelections   []SkillSelection        `json:"skill_selections,omitempty"`   // start 帧中的显式 Skill 加载记录
 	ReferenceSummary  *TurnReferenceSummary   `json:"reference_summary,omitempty"`  // 已实际准备的引用片段元信息；不含正文
 	APIProtocol       consts.ProviderProtocol `json:"api_protocol"`                 // api接口类型
 	Usage             Usage                   `json:"usage"`                        // token 使用信息

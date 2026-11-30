@@ -24,6 +24,7 @@ type contextCompactor struct {
 	// transientTokens 是本轮自动召回 sidecar 的估算占用：阈值估算与压缩后校验
 	// 都为它预留空间，但 Memory 不进入历史摘要正文。
 	transientTokens int64
+	skillTokens     int64
 	lastTokens      *int64
 	// budget 是统一口径的预算结果；fingerprint 标识本轮上下文特征，
 	// 变化时调用方不得复用上一轮 context_tokens 基线。
@@ -54,7 +55,10 @@ func (c *contextCompactor) prepare(ctx context.Context, opts fantasy.PrepareStep
 	c.messages = append(c.messages, trailing...)
 	c.seen = len(opts.Messages)
 	var tokens int64
-	if len(opts.Steps) > 0 {
+	if c.skillTokens > 0 {
+		// Provider usage from a previous step may already include Skill content.
+		tokens = estimateMessages(c.messages) + c.toolTokens
+	} else if len(opts.Steps) > 0 {
 		last := opts.Steps[len(opts.Steps)-1]
 		if actual := completedContextTokens(last.Usage); actual != nil {
 			// Provider usage includes the assistant output, but excludes its tool results.
@@ -76,7 +80,7 @@ func (c *contextCompactor) prepare(ctx context.Context, opts fantasy.PrepareStep
 	}
 	percent := compactionPercent(c.percent)
 	threshold := c.thresholdTokens()
-	if tokens+c.transientTokens < threshold {
+	if tokens+c.transientTokens+c.skillTokens < threshold {
 		return ctx, fantasy.PrepareStepResult{Messages: c.messages}, nil
 	}
 	// Keep approximately 20k recent tokens, scaled down for small model windows.
@@ -126,7 +130,7 @@ func (c *contextCompactor) prepare(ctx context.Context, opts fantasy.PrepareStep
 	next := append([]fantasy.Message{}, c.messages[:start]...)
 	next = append(next, summary)
 	next = append(next, c.messages[cut:]...)
-	if estimateMessages(next)+c.toolTokens+c.transientTokens >= threshold {
+	if estimateMessages(next)+c.toolTokens+c.transientTokens+c.skillTokens >= threshold {
 		return ctx, fantasy.PrepareStepResult{}, fmt.Errorf("%w: compacted context still exceeds %d%% of model window; shorten input or increase model window", ErrContextBudgetExceeded, percent)
 	}
 	c.messages = next

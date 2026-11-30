@@ -162,6 +162,12 @@ definitions:
         items:
           $ref: '#/definitions/chat.Reference'
         type: array
+      skill_ids:
+        description: 本轮显式选择
+        items:
+          type: string
+        maxItems: 8
+        type: array
     required:
     - messages
     type: object
@@ -201,6 +207,11 @@ definitions:
       seq:
         description: 轮内发帧序号，由 TurnEmitter 串行分配
         type: integer
+      skill_selections:
+        description: start 帧中的显式 Skill 加载记录
+        items:
+          $ref: '#/definitions/chat.SkillSelection'
+        type: array
       usage:
         allOf:
         - $ref: '#/definitions/chat.Usage'
@@ -379,6 +390,21 @@ definitions:
     - path
     - type
     type: object
+  chat.SkillSelection:
+    properties:
+      id:
+        type: string
+      name:
+        type: string
+      revision:
+        type: string
+      source:
+        enum:
+        - project
+        - user
+        - shared
+        type: string
+    type: object
   chat.StoredBlock:
     properties:
       details_deferred:
@@ -454,6 +480,10 @@ definitions:
         allOf:
         - $ref: '#/definitions/chat.TurnReferenceSummary'
         description: ReferenceSummary 是本轮引用选择、包含范围与遗漏原因；不保存第二份正文。
+      skill_selections:
+        items:
+          $ref: '#/definitions/chat.SkillSelection'
+        type: array
       started_at:
         type: string
       status:

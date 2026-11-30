@@ -3661,6 +3661,14 @@ const docTemplate = `{
                     "items": {
                         "$ref": "#/definitions/chat.Reference"
                     }
+                },
+                "skill_ids": {
+                    "description": "本轮显式选择",
+                    "type": "array",
+                    "maxItems": 8,
+                    "items": {
+                        "type": "string"
+                    }
                 }
             }
         },
@@ -3722,6 +3730,13 @@ const docTemplate = `{
                 "seq": {
                     "description": "轮内发帧序号，由 TurnEmitter 串行分配",
                     "type": "integer"
+                },
+                "skill_selections": {
+                    "description": "start 帧中的显式 Skill 加载记录",
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/chat.SkillSelection"
+                    }
                 },
                 "usage": {
                     "description": "token 使用信息",
@@ -3988,6 +4003,28 @@ const docTemplate = `{
                 }
             }
         },
+        "chat.SkillSelection": {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
+                },
+                "revision": {
+                    "type": "string"
+                },
+                "source": {
+                    "type": "string",
+                    "enum": [
+                        "project",
+                        "user",
+                        "shared"
+                    ]
+                }
+            }
+        },
         "chat.StoredBlock": {
             "type": "object",
             "properties": {
@@ -4102,6 +4139,12 @@ const docTemplate = `{
                             "$ref": "#/definitions/chat.TurnReferenceSummary"
                         }
                     ]
+                },
+                "skill_selections": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/chat.SkillSelection"
+                    }
                 },
                 "started_at": {
                     "type": "string"

@@ -202,3 +202,19 @@ func (e Entry) ReadResource(ctx context.Context, path string) (string, error) {
 	}
 	return string(raw), nil
 }
+
+// ResourceHints only exposes conventional directories that are inside the package.
+func (e Entry) ResourceHints() []string {
+	root, err := e.Open()
+	if err != nil {
+		return nil
+	}
+	defer root.Close()
+	var hints []string
+	for _, name := range []string{"references", "assets", "scripts"} {
+		if info, err := root.Lstat(name); err == nil && info.IsDir() {
+			hints = append(hints, name+"/")
+		}
+	}
+	return hints
+}

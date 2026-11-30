@@ -145,6 +145,7 @@ func createConversation(ctx context.Context, target *chatTarget, id, projectID, 
 // turnStart 是创建进行中占位行的输入。
 type turnStart struct {
 	ReferenceSummary                                          *dtochat.TurnReferenceSummary
+	SkillSelections                                           []dtochat.SkillSelection
 	ConversationID                                            string
 	UserContent                                               string
 	ProviderID, ProviderName, ModelID, ModelName, APIProtocol string
@@ -179,6 +180,9 @@ func beginTurn(ctx context.Context, start turnStart) (*ent.KaguyaChatTurn, error
 		SetMessages([]fantasy.Message{})
 	if start.ReferenceSummary != nil {
 		create.SetReferenceSummary(*start.ReferenceSummary)
+	}
+	if len(start.SkillSelections) > 0 {
+		create.SetSkillSelections(start.SkillSelections)
 	}
 	return create.Save(ctx)
 }
@@ -858,7 +862,7 @@ func (s *AgentSvc) ConversationTurns(ctx context.Context, id string, req *dtocha
 	}
 	for i := len(rows) - 1; i >= 0; i-- {
 		row := rows[i]
-		turn := dtochat.StoredTurn{ID: row.ID, PreparationUsage: row.PreparationUsage, Approvals: approvalsByTurn[row.ID], TurnIndex: row.TurnIndex, UserContent: row.UserContent, ProviderName: row.ProviderName,
+		turn := dtochat.StoredTurn{ID: row.ID, SkillSelections: row.SkillSelections, PreparationUsage: row.PreparationUsage, Approvals: approvalsByTurn[row.ID], TurnIndex: row.TurnIndex, UserContent: row.UserContent, ProviderName: row.ProviderName,
 			ModelID: row.ModelID, ModelName: row.ModelName, APIProtocol: row.APIProtocol, StartedAt: row.StartedAt, FinishedAt: row.FinishedAt,
 			DurationMS: row.DurationMs, ToolCalls: row.ToolCalls, FinishReason: row.FinishReason, Status: string(row.Status),
 			Usage:  dtochat.Usage{InputTokens: int(row.InputTokens), OutputTokens: int(row.OutputTokens), TotalTokens: int(row.TotalTokens), CachedTokens: int(row.CachedTokens), CacheCreationTokens: int(row.CacheCreationTokens), ReasoningTokens: int(row.ReasoningTokens)},

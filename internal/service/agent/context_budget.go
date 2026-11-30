@@ -23,6 +23,7 @@ type contextBudgetInput struct {
 	historyTokens     int64 // 需要保留的历史
 	userTokens        int64 // 本轮用户输入（含内联引用）
 	memoryTokens      int64 // memory sidecar
+	skillTokens       int64 // 本轮已载入的 Skill 内容
 	outputReserve     int64 // 生成预留
 }
 
@@ -43,7 +44,7 @@ func computeContextBudget(input contextBudgetInput) contextBudget {
 		return budget
 	}
 	budget.threshold = contextInputLimit(input.window, input.compactionPercent, input.outputReserve)
-	used := input.systemTokens + input.toolSchemaTokens + input.historyTokens + input.userTokens + input.memoryTokens
+	used := input.systemTokens + input.toolSchemaTokens + input.historyTokens + input.userTokens + input.memoryTokens + input.skillTokens
 	budget.remaining = max(budget.threshold-used, 0)
 	budget.referenceBudget = budget.remaining * 25 / 100
 	return budget
@@ -69,9 +70,10 @@ type contextFingerprint struct {
 	toolSchemaHash     string
 	memorySelectionKey string
 	baselineUnknown    bool
+	skillLoaded        bool
 }
 
-const contextFingerprintVersion = 2
+const contextFingerprintVersion = 3
 
 // 进程内指令 Version 用于排障，不作为跨重启时钟；只比较实际内容与配置。
 func (f contextFingerprint) equal(other contextFingerprint) bool { return f.digest() == other.digest() }
@@ -80,8 +82,8 @@ func (f contextFingerprint) digest() string {
 	// 不序列化 provider/model 整条记录，尤其不能带入 APIKey。
 	data, _ := json.Marshal(struct {
 		Model, Provider, Configuration, System, Instructions, Format, Tools, Memory, Permission string
-		BaselineUnknown                                                                         bool
-	}{f.modelKey, f.providerKey, f.configurationHash, f.systemHash, f.instructionHash, f.instructionFormat, f.toolSchemaHash, f.memorySelectionKey, f.permissionMode, f.baselineUnknown})
+		BaselineUnknown, SkillLoaded                                                            bool
+	}{f.modelKey, f.providerKey, f.configurationHash, f.systemHash, f.instructionHash, f.instructionFormat, f.toolSchemaHash, f.memorySelectionKey, f.permissionMode, f.baselineUnknown, f.skillLoaded})
 	sum := sha256.Sum256(data)
 	return hex.EncodeToString(sum[:])
 }

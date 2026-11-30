@@ -1740,6 +1740,16 @@ func GlobalInstructionVersionNotNil() predicate.KaguyaChatTurn {
 	return predicate.KaguyaChatTurn(sql.FieldNotNull(FieldGlobalInstructionVersion))
 }
 
+// SkillSelectionsIsNil applies the IsNil predicate on the "skill_selections" field.
+func SkillSelectionsIsNil() predicate.KaguyaChatTurn {
+	return predicate.KaguyaChatTurn(sql.FieldIsNull(FieldSkillSelections))
+}
+
+// SkillSelectionsNotNil applies the NotNil predicate on the "skill_selections" field.
+func SkillSelectionsNotNil() predicate.KaguyaChatTurn {
+	return predicate.KaguyaChatTurn(sql.FieldNotNull(FieldSkillSelections))
+}
+
 // ReferenceSummaryIsNil applies the IsNil predicate on the "reference_summary" field.
 func ReferenceSummaryIsNil() predicate.KaguyaChatTurn {
 	return predicate.KaguyaChatTurn(sql.FieldIsNull(FieldReferenceSummary))

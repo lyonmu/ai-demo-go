@@ -1,6 +1,7 @@
 package chat
 
 type ChatReq struct {
+	SkillIDs       []string    `json:"skill_ids,omitempty" binding:"max=8,dive,len=43"` // 本轮显式选择
 	Files          []string    `json:"files,omitempty" binding:"max=8,dive,max=4096"`
 	References     []Reference `json:"references,omitempty" binding:"dive"`
 	ProjectID      string      `json:"project_id,omitempty" form:"project_id" binding:"max=64"` // 仅新对话使用

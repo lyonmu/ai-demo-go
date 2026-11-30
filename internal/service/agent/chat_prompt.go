@@ -22,7 +22,8 @@ type chatPrompt struct {
 	system        string              // 系统提示词：全局人设 + 指令 + 工具说明
 	tools         []fantasy.AgentTool // 项目、MCP、记忆与联网工具
 	instructions  string              // 本轮实际使用的完整指令文本
-	memory        memoryTurn          // 本轮自动召回的临时上下文与冻结选择
+	skills        *turnSkills
+	memory        memoryTurn // 本轮自动召回的临时上下文与冻结选择
 
 	// instructionsFormat 为 split 或 legacy；split 下 projectSnapshot 非 nil 表示
 	// 本轮成功后需要冻结项目指令（全局保持动态，不写入会话快照）。
@@ -95,6 +96,19 @@ func prepareChatPrompt(ctx context.Context, target *chatTarget, toolset *codingt
 		return nil, err
 	}
 
+	skillWorkspace := ""
+	if projectID != "" {
+		skillWorkspace = projectDir
+	}
+	turnSkills, catalog, skillTools, err := prepareTurnSkills(ctx, target, projectID, skillWorkspace, req.SkillIDs, prompt.tools)
+	if err != nil {
+		return nil, err
+	}
+	prompt.skills = turnSkills
+	prompt.tools = append(prompt.tools, skillTools...)
+	if catalog != "" {
+		prompt.system += "\n\n" + catalog
+	}
 	return prompt, nil
 }
 

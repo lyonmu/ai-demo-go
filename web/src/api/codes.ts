@@ -65,6 +65,14 @@ export const CODES = {
   MemoryJobNotReview: 108005,
   MemoryDisabled: 108006,
   MemorySourceNotFound: 108007,
+  SkillFailure: 109000,
+  SkillNotFound: 109001,
+  SkillInvalid: 109002,
+  SkillConflict: 109003,
+  SkillReadOnly: 109004,
+  SkillQuotaExceeded: 109005,
+  SkillRemovalFailed: 109006,
+  SkillSelectionFailed: 109007,
   SystemFailure: 999999,
 } as const
 

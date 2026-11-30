@@ -253,9 +253,10 @@ func chatTurnUsage(result *fantasy.AgentResult, compactor *contextCompactor) tok
 // 任一特征变化时调用方不得复用上一轮 context_tokens 基线，保守重估优于伪精确减法。
 func (s *AgentSvc) newContextCompactor(ctx context.Context, exec chatExecution, info *dtosystem.SystemInfoResp) (*contextCompactor, error) {
 	model := exec.target.model
+	_, skillTokens := exec.prompt.skills.snapshot()
 	compactor := &contextCompactor{
 		window: model.TokenContextWindow, percent: *info.ContextCompactionPercent,
-		maxOutput: model.TokenMaxOutputTokens, transientTokens: exec.prompt.memory.estimated,
+		maxOutput: model.TokenMaxOutputTokens, transientTokens: exec.prompt.memory.estimated, skillTokens: skillTokens,
 	}
 	for _, item := range exec.prompt.tools {
 		data, err := json.Marshal(item.Info())
@@ -294,7 +295,7 @@ func (s *AgentSvc) newContextCompactor(ctx context.Context, exec chatExecution, 
 		systemHash: fullTextFingerprint(exec.prompt.system), instructionHash: fullTextFingerprint(exec.prompt.instructions), instructionFormat: exec.prompt.instructionsFormat,
 		instructionVersion: exec.prompt.globalVersion, toolSchemaHash: toolsHash,
 		memorySelectionKey: memorySelectionFingerprint(exec.prompt.memory.selection()), permissionMode: string(exec.permissionMode),
-		baselineUnknown: !endpointKnown || !pathKnown || !toolsKnown,
+		baselineUnknown: !endpointKnown || !pathKnown || !toolsKnown, skillLoaded: skillTokens > 0,
 	}
 	compactor.budget = computeContextBudget(contextBudgetInput{
 		window:            int64(model.TokenContextWindow),
@@ -304,10 +305,11 @@ func (s *AgentSvc) newContextCompactor(ctx context.Context, exec chatExecution, 
 		historyTokens:     estimateMessages(exec.history),
 		userTokens:        estimateMessages([]fantasy.Message{fantasy.NewUserMessage(exec.prompt.requestPrompt)}),
 		memoryTokens:      exec.prompt.memory.estimated,
+		skillTokens:       skillTokens,
 		outputReserve:     outputReserve,
 	})
 	// 从同一完成轮次读取指纹和实际 token 数；legacy/缺值/版本失配都重估。
-	if exec.version > 0 && !compactor.fingerprint.baselineUnknown {
+	if exec.version > 0 && !compactor.fingerprint.baselineUnknown && !compactor.fingerprint.skillLoaded {
 		previous, err := db.EntClient.KaguyaChatTurn.Query().
 			Where(kaguyachatturn.ConversationIDEQ(exec.conversationID), kaguyachatturn.StatusEQ(kaguyachatturn.StatusCompleted)).
 			Select(kaguyachatturn.FieldContextTokens, kaguyachatturn.FieldContextFingerprintVersion, kaguyachatturn.FieldContextFingerprint).

@@ -53,6 +53,7 @@ func startFrame(exec chatExecution) *dtochat.ChatResp {
 		ModelID:           model.ModelID,
 		ModelName:         model.ModelName,
 		MemoryUnavailable: exec.prompt.memory.unavailable,
+		SkillSelections:   exec.prompt.skills.selections(),
 	}
 }
 
@@ -210,7 +211,7 @@ func (s *AgentSvc) Chat(ctx context.Context, dataChan chan *dtochat.ChatResp, re
 		ProviderID: target.provider.ID, ProviderName: target.provider.ProviderName,
 		ModelID: target.model.ModelID, ModelName: target.model.ModelName, APIProtocol: string(target.model.APIProtocol),
 		GlobalInstructionHash: prompt.globalHash, GlobalInstructionVersion: instructionVersionPointer(prompt.globalVersion),
-		PermissionMode: string(mode), ReferenceSummary: prompt.requestedReferences,
+		PermissionMode: string(mode), ReferenceSummary: prompt.requestedReferences, SkillSelections: prompt.skills.selections(),
 	})
 	if err != nil {
 		global.Logger.Sugar().Errorf("begin turn failed: id=%s err=%v", convID, err)

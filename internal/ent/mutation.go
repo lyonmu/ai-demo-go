@@ -3098,6 +3098,8 @@ type KaguyaChatTurnMutation struct {
 	global_instruction_hash        *string
 	global_instruction_version     *int64
 	addglobal_instruction_version  *int64
+	skill_selections               *[]chat.SkillSelection
+	appendskill_selections         []chat.SkillSelection
 	reference_summary              *chat.TurnReferenceSummary
 	messages                       *[]fantasy.Message
 	appendmessages                 []fantasy.Message
@@ -4842,6 +4844,71 @@ func (m *KaguyaChatTurnMutation) ResetGlobalInstructionVersion() {
 	delete(m.clearedFields, kaguyachatturn.FieldGlobalInstructionVersion)
 }
 
+// SetSkillSelections sets the "skill_selections" field.
+func (m *KaguyaChatTurnMutation) SetSkillSelections(cs []chat.SkillSelection) {
+	m.skill_selections = &cs
+	m.appendskill_selections = nil
+}
+
+// SkillSelections returns the value of the "skill_selections" field in the mutation.
+func (m *KaguyaChatTurnMutation) SkillSelections() (r []chat.SkillSelection, exists bool) {
+	v := m.skill_selections
+	if v == nil {
+		return
+	}
+	return *v, true
+}
+
+// OldSkillSelections returns the old "skill_selections" field's value of the KaguyaChatTurn entity.
+// If the KaguyaChatTurn object wasn't provided to the builder, the object is fetched from the database.
+// An error is returned if the mutation operation is not UpdateOne, or the database query fails.
+func (m *KaguyaChatTurnMutation) OldSkillSelections(ctx context.Context) (v []chat.SkillSelection, err error) {
+	if !m.op.Is(OpUpdateOne) {
+		return v, errors.New("OldSkillSelections is only allowed on UpdateOne operations")
+	}
+	if m.id == nil || m.oldValue == nil {
+		return v, errors.New("OldSkillSelections requires an ID field in the mutation")
+	}
+	oldValue, err := m.oldValue(ctx)
+	if err != nil {
+		return v, fmt.Errorf("querying old value for OldSkillSelections: %w", err)
+	}
+	return oldValue.SkillSelections, nil
+}
+
+// AppendSkillSelections adds cs to the "skill_selections" field.
+func (m *KaguyaChatTurnMutation) AppendSkillSelections(cs []chat.SkillSelection) {
+	m.appendskill_selections = append(m.appendskill_selections, cs...)
+}
+
+// AppendedSkillSelections returns the list of values that were appended to the "skill_selections" field in this mutation.
+func (m *KaguyaChatTurnMutation) AppendedSkillSelections() ([]chat.SkillSelection, bool) {
+	if len(m.appendskill_selections) == 0 {
+		return nil, false
+	}
+	return m.appendskill_selections, true
+}
+
+// ClearSkillSelections clears the value of the "skill_selections" field.
+func (m *KaguyaChatTurnMutation) ClearSkillSelections() {
+	m.skill_selections = nil
+	m.appendskill_selections = nil
+	m.clearedFields[kaguyachatturn.FieldSkillSelections] = struct{}{}
+}
+
+// SkillSelectionsCleared returns if the "skill_selections" field was cleared in this mutation.
+func (m *KaguyaChatTurnMutation) SkillSelectionsCleared() bool {
+	_, ok := m.clearedFields[kaguyachatturn.FieldSkillSelections]
+	return ok
+}
+
+// ResetSkillSelections resets all changes to the "skill_selections" field.
+func (m *KaguyaChatTurnMutation) ResetSkillSelections() {
+	m.skill_selections = nil
+	m.appendskill_selections = nil
+	delete(m.clearedFields, kaguyachatturn.FieldSkillSelections)
+}
+
 // SetReferenceSummary sets the "reference_summary" field.
 func (m *KaguyaChatTurnMutation) SetReferenceSummary(crs chat.TurnReferenceSummary) {
 	m.reference_summary = &crs
@@ -5057,7 +5124,7 @@ func (m *KaguyaChatTurnMutation) Type() string {
 // order to get all numeric fields that were incremented/decremented, call
 // AddedFields().
 func (m *KaguyaChatTurnMutation) Fields() []string {
-	fields := make([]string, 0, 36)
+	fields := make([]string, 0, 37)
 	if m.created_at != nil {
 		fields = append(fields, kaguyachatturn.FieldCreatedAt)
 	}
@@ -5160,6 +5227,9 @@ func (m *KaguyaChatTurnMutation) Fields() []string {
 	if m.global_instruction_version != nil {
 		fields = append(fields, kaguyachatturn.FieldGlobalInstructionVersion)
 	}
+	if m.skill_selections != nil {
+		fields = append(fields, kaguyachatturn.FieldSkillSelections)
+	}
 	if m.reference_summary != nil {
 		fields = append(fields, kaguyachatturn.FieldReferenceSummary)
 	}
@@ -5242,6 +5312,8 @@ func (m *KaguyaChatTurnMutation) Field(name string) (ent.Value, bool) {
 		return m.GlobalInstructionHash()
 	case kaguyachatturn.FieldGlobalInstructionVersion:
 		return m.GlobalInstructionVersion()
+	case kaguyachatturn.FieldSkillSelections:
+		return m.SkillSelections()
 	case kaguyachatturn.FieldReferenceSummary:
 		return m.ReferenceSummary()
 	case kaguyachatturn.FieldMessages:
@@ -5323,6 +5395,8 @@ func (m *KaguyaChatTurnMutation) OldField(ctx context.Context, name string) (ent
 		return m.OldGlobalInstructionHash(ctx)
 	case kaguyachatturn.FieldGlobalInstructionVersion:
 		return m.OldGlobalInstructionVersion(ctx)
+	case kaguyachatturn.FieldSkillSelections:
+		return m.OldSkillSelections(ctx)
 	case kaguyachatturn.FieldReferenceSummary:
 		return m.OldReferenceSummary(ctx)
 	case kaguyachatturn.FieldMessages:
@@ -5574,6 +5648,13 @@ func (m *KaguyaChatTurnMutation) SetField(name string, value ent.Value) error {
 		}
 		m.SetGlobalInstructionVersion(v)
 		return nil
+	case kaguyachatturn.FieldSkillSelections:
+		v, ok := value.([]chat.SkillSelection)
+		if !ok {
+			return fmt.Errorf("unexpected type %T for field %s", value, name)
+		}
+		m.SetSkillSelections(v)
+		return nil
 	case kaguyachatturn.FieldReferenceSummary:
 		v, ok := value.(chat.TurnReferenceSummary)
 		if !ok {
@@ -5813,6 +5894,9 @@ func (m *KaguyaChatTurnMutation) ClearedFields() []string {
 	if m.FieldCleared(kaguyachatturn.FieldGlobalInstructionVersion) {
 		fields = append(fields, kaguyachatturn.FieldGlobalInstructionVersion)
 	}
+	if m.FieldCleared(kaguyachatturn.FieldSkillSelections) {
+		fields = append(fields, kaguyachatturn.FieldSkillSelections)
+	}
 	if m.FieldCleared(kaguyachatturn.FieldReferenceSummary) {
 		fields = append(fields, kaguyachatturn.FieldReferenceSummary)
 	}
@@ -5853,6 +5937,9 @@ func (m *KaguyaChatTurnMutation) ClearField(name string) error {
 		return nil
 	case kaguyachatturn.FieldGlobalInstructionVersion:
 		m.ClearGlobalInstructionVersion()
+		return nil
+	case kaguyachatturn.FieldSkillSelections:
+		m.ClearSkillSelections()
 		return nil
 	case kaguyachatturn.FieldReferenceSummary:
 		m.ClearReferenceSummary()
@@ -5966,6 +6053,9 @@ func (m *KaguyaChatTurnMutation) ResetField(name string) error {
 		return nil
 	case kaguyachatturn.FieldGlobalInstructionVersion:
 		m.ResetGlobalInstructionVersion()
+		return nil
+	case kaguyachatturn.FieldSkillSelections:
+		m.ResetSkillSelections()
 		return nil
 	case kaguyachatturn.FieldReferenceSummary:
 		m.ResetReferenceSummary()

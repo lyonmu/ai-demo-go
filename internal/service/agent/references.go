@@ -118,7 +118,7 @@ func referenceByteBudget(compactor *contextCompactor, messages []fantasy.Message
 	budget := computeContextBudget(contextBudgetInput{
 		window: int64(compactor.window), compactionPercent: compactor.percent,
 		historyTokens: estimateMessages(messages), toolSchemaTokens: compactor.toolTokens,
-		memoryTokens: compactor.transientTokens, outputReserve: compactor.outputReserve,
+		memoryTokens: compactor.transientTokens, skillTokens: compactor.skillTokens, outputReserve: compactor.outputReserve,
 	})
 	return budget.referenceBudget
 }
