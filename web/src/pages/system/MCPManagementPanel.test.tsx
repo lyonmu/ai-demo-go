@@ -34,6 +34,39 @@ after(async () => {
 
 const server: MCPServer = { id: 'mcp-1', name: '示例服务', transport: 'streamable-http', command: '', args: [], env: {}, working_directory: '', url: 'https://example.com/mcp', headers: {}, timeout_seconds: 60, enabled: false, status: { state: 'stopped', tools: [] }, created_at: '2026-09-10T00:00:00Z', updated_at: '2026-09-10T00:00:00Z' }
 
+it('opens the tool drawer only for enabled servers with discovered tools', async () => {
+  const running: MCPServer = { ...server, enabled: true, status: { state: 'running', tools: ['search', 'lookup'] } }
+  const empty: MCPServer = { ...running, id: 'mcp-2', name: '空服务', status: { state: 'running', tools: [] } }
+  const stopped: MCPServer = { ...running, id: 'mcp-3', name: '已停用服务', enabled: false }
+  const toolRequests: string[] = []
+  globalThis.fetch = (async input => {
+    const path = new URL(String(input), 'http://localhost').pathname
+    if (path.endsWith('/mcp/page')) return response({ items: [running, empty, stopped], total: 3, page: 1, page_size: 10 })
+    toolRequests.push(path)
+    return response([{ name: 'search', description: '搜索项目文件' }, { name: 'lookup', description: '' }])
+  }) as typeof fetch
+
+  const view = render(<App><MCPManagementPanel /></App>)
+  const count = await view.findByRole('button', { name: '查看 示例服务 的 2 个工具' })
+  assert.ok(count.classList.contains('text-k-success!'))
+  const emptyRow = within(view.getByRole('row', { name: /空服务/ }))
+  const stoppedRow = within(view.getByRole('row', { name: /已停用服务/ }))
+  assert.equal(emptyRow.getByRole('cell', { name: '0' }).textContent, '0')
+  assert.equal(stoppedRow.getByRole('cell', { name: '2' }).textContent, '2')
+  assert.equal(emptyRow.queryByRole('button', { name: /个工具/ }), null)
+  assert.equal(stoppedRow.queryByRole('button', { name: /个工具/ }), null)
+  assert.deepEqual(toolRequests, [])
+
+  fireEvent.click(count)
+  const drawer = within(await view.findByRole('dialog'))
+  assert.ok(drawer.getByText('示例服务 · 工具列表'))
+  assert.ok(await drawer.findByText('搜索项目文件'))
+  assert.ok(drawer.getByRole('heading', { name: 'search' }))
+  assert.ok(drawer.getByRole('heading', { name: 'lookup' }))
+  assert.ok(drawer.getByText('暂无介绍'))
+  assert.deepEqual(toolRequests, ['/kaguya/api/v1/system/mcp/mcp-1/tools'])
+})
+
 it('serializes visibility polling, pauses hidden timers and cleans up on unmount', async () => {
   const nativeSetTimeout = globalThis.setTimeout
   const nativeClearTimeout = globalThis.clearTimeout

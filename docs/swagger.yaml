@@ -745,6 +745,13 @@ definitions:
           type: string
         type: array
     type: object
+  mcp.ToolDetail:
+    properties:
+      description:
+        type: string
+      name:
+        type: string
+    type: object
   memory.ClaimDetail:
     properties:
       basis:
@@ -3644,6 +3651,29 @@ paths:
                   $ref: '#/definitions/system.SystemMCPResp'
               type: object
       summary: 动态启停 MCP 服务；启用异常服务时重新连接
+      tags:
+      - System MCP
+  /v1/system/mcp/{id}/tools:
+    get:
+      parameters:
+      - description: MCP ID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/code.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/mcp.ToolDetail'
+                  type: array
+              type: object
+      summary: 查询 MCP 已发现工具的名称和介绍
       tags:
       - System MCP
   /v1/system/mcp/page:

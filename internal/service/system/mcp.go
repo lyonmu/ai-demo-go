@@ -359,6 +359,17 @@ func (s *SystemSvc) MCPDetail(ctx context.Context, id string) (*dtosystem.System
 	return mcpResponse(row, true), nil
 }
 
+func (s *SystemSvc) MCPToolDetails(ctx context.Context, id string) ([]agentmcp.ToolDetail, error) {
+	row, err := mcpFind(ctx, id)
+	if err != nil {
+		return nil, err
+	}
+	if !row.Enabled {
+		return []agentmcp.ToolDetail{}, nil
+	}
+	return agentmcp.Default.ToolDetails(id), nil
+}
+
 func (s *SystemSvc) MCPCreate(ctx context.Context, req *dtosystem.SystemMCPSaveReq) (*dtosystem.SystemMCPResp, error) {
 	if err := req.Validate(); err != nil {
 		return nil, fmt.Errorf("%w: %s", ErrMCPInvalid, err)

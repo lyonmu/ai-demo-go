@@ -2332,6 +2332,46 @@
                 }
             }
         },
+        "/v1/system/mcp/{id}/tools": {
+            "get": {
+                "tags": [
+                    "System MCP"
+                ],
+                "summary": "查询 MCP 已发现工具的名称和介绍",
+                "parameters": [
+                    {
+                        "type": "string",
+                        "description": "MCP ID",
+                        "name": "id",
+                        "in": "path",
+                        "required": true
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "OK",
+                        "schema": {
+                            "allOf": [
+                                {
+                                    "$ref": "#/definitions/code.Response"
+                                },
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "$ref": "#/definitions/mcp.ToolDetail"
+                                            }
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        },
         "/v1/system/model": {
             "post": {
                 "tags": [
@@ -4221,6 +4261,17 @@
                     "items": {
                         "type": "string"
                     }
+                }
+            }
+        },
+        "mcp.ToolDetail": {
+            "type": "object",
+            "properties": {
+                "description": {
+                    "type": "string"
+                },
+                "name": {
+                    "type": "string"
                 }
             }
         },

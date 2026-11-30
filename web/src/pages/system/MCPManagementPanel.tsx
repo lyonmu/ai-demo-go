@@ -1,12 +1,12 @@
-import { useState } from 'react'
-import { Alert, App, Button, Card, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd'
+import { useEffect, useState } from 'react'
+import { Alert, App, Button, Card, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd'
 import { PlusOutlined, QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons'
-import { fetchMCPServer } from '../../features/mcp/api'
+import { fetchMCPServer, fetchMCPToolDetails } from '../../features/mcp/api'
 import { MCPJSONEditor } from '../../features/mcp/MCPJSONEditor'
 import { parseArgs, parseStringMap, toMCPConfig, toMCPForm } from '../../features/mcp/form'
 import type { MCPFormValues } from '../../features/mcp/form'
 import { useMCPServers } from '../../features/mcp/useMCPServers'
-import type { MCPServer } from '../../features/mcp/types'
+import type { MCPServer, MCPToolDetail } from '../../features/mcp/types'
 
 const transports = [
   { value: 'streamable-http', label: 'Streamable HTTP' },
@@ -26,6 +26,30 @@ function mcpPhaseLabel(server: MCPServer) {
   }
 }
 
+function MCPToolList({ serverID }: { serverID: string }) {
+  const [tools, setTools] = useState<MCPToolDetail[]>()
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    const controller = new AbortController()
+    void fetchMCPToolDetails(serverID, controller.signal).then(
+      result => { if (!controller.signal.aborted) setTools(result) },
+      err => { if (!controller.signal.aborted) setError(err instanceof Error ? err.message : '工具详情加载失败') },
+    )
+    return () => controller.abort()
+  }, [serverID])
+
+  if (error) return <Alert type="error" title={error} showIcon />
+  if (!tools) return <Skeleton active />
+  if (!tools.length) return <Empty description="暂无已发现工具" image={Empty.PRESENTED_IMAGE_SIMPLE} />
+  return <ul className="m-0 list-none divide-y divide-k-border-soft p-0">
+    {tools.map(tool => <li key={tool.name} className="py-3 first:pt-0 last:pb-0">
+      <h3 className="m-0 wrap-anywhere font-mono text-sm font-semibold text-k-text">{tool.name}</h3>
+      <p className="mt-1 mb-0 wrap-anywhere whitespace-pre-wrap text-sm text-k-text-muted">{tool.description.trim() ? tool.description : '暂无介绍'}</p>
+    </li>)}
+  </ul>
+}
+
 export function MCPManagementPanel() {
   const { message } = App.useApp()
   const [form] = Form.useForm<MCPFormValues>()
@@ -34,6 +58,7 @@ export function MCPManagementPanel() {
   const [open, setOpen] = useState(false)
   const [editing, setEditing] = useState<MCPServer>()
   const [details, setDetails] = useState<MCPServer>()
+  const [toolServer, setToolServer] = useState<Pick<MCPServer, 'id' | 'name'>>()
   const [saving, setSaving] = useState(false)
 
   const edit = async (server: MCPServer) => {
@@ -72,7 +97,12 @@ export function MCPManagementPanel() {
           { title: '名称', dataIndex: 'name', width: 180, render: (name, server) => <Button type="link" className="px-0!" onClick={() => setDetails(server)}>{name}</Button> },
           { title: '传输', dataIndex: 'transport', width: 150 },
           { title: '运行状态', width: 200, render: (_, server) => <div><Tag className={`lunar-tag${server.phase === 'running' || (!server.phase && server.status.state === 'running') ? ' lunar-tag-success' : server.phase === 'circuit_open' || server.phase === 'storage_error' || server.status.state === 'error' ? ' lunar-tag-danger' : ''}`}>{mcpPhaseLabel(server)}</Tag>{server.status.message && <div className="mt-1 text-xs text-k-text-muted">{server.status.message}</div>}{(server.phase === 'circuit_open' || server.phase === 'storage_error') && <div className="mt-1 text-xs text-k-text-muted">{server.enabled ? '自动重连已停止，可手动重新连接' : '恢复策略保存失败；服务已停用，重新启用会开启新周期'}</div>}</div> },
-          { title: '工具数', width: 70, render: (_, server) => server.status.tools.length },
+          { title: '工具数', width: 70, render: (_, server) => {
+            const count = server.status.tools.length
+            if (!server.enabled || count === 0) return count
+            return <Button type="link" size="small" aria-label={`查看 ${server.name} 的 ${count} 个工具`} aria-haspopup="dialog"
+              className="px-0! text-k-success! underline! underline-offset-4" onClick={() => setToolServer({ id: server.id, name: server.name })}>{count}</Button>
+          } },
           { title: <Space size={4}>启用<Tooltip trigger={['hover', 'focus']} title="启用的 MCP 工具对所有聊天生效；新启用的工具从下一轮对话可用。停用会中断正在执行的 MCP 请求，已产生的外部操作不会撤销。"><QuestionCircleOutlined tabIndex={0} aria-label="启停说明" className="text-k-text-muted" /></Tooltip></Space>, width: 90, render: (_, server) => <Switch aria-label={`启用 ${server.name}`} checked={server.enabled} loading={busy === server.id} disabled={!!busy || saving} onChange={enabled => void toggle(server, enabled)} /> },
           { title: '操作', width: 160, fixed: 'right', render: (_, server) => <Space size={0}><Button type="link" disabled={!!busy || saving} onClick={() => void edit(server)}>编辑</Button>{server.enabled && server.phase !== 'running' && <Button type="link" loading={busy === server.id} disabled={!!busy || saving} onClick={() => void reconnect(server)}>重新连接</Button>}<Popconfirm title={`删除 ${server.name}？`} description="运行中的连接会同时关闭。" okText="删除" cancelText="取消" onConfirm={() => remove(server)}><Button danger type="link" disabled={!!busy || saving}>删除</Button></Popconfirm></Space> },
         ]} />
@@ -95,6 +125,10 @@ export function MCPManagementPanel() {
     </Modal>
     <Drawer title={details?.name} open={!!details} onClose={() => setDetails(undefined)}>
       {details && <><Typography.Paragraph>传输方式：{details.transport}</Typography.Paragraph><Typography.Paragraph>工具调用超时：{details.timeout_seconds} 秒</Typography.Paragraph><Typography.Paragraph>创建时间：{new Date(details.created_at).toLocaleString()}</Typography.Paragraph><Typography.Title level={5}>已发现工具</Typography.Title>{details.status.tools.length ? <Space wrap>{details.status.tools.map(name => <Tag key={name}>{name}</Tag>)}</Space> : <Empty description="启用后展示可用工具" image={Empty.PRESENTED_IMAGE_SIMPLE} />}</>}
+    </Drawer>
+    <Drawer title={toolServer && `${toolServer.name} · 工具列表`} open={!!toolServer} placement="right" size="min(520px, 100vw)"
+      onClose={() => setToolServer(undefined)} destroyOnHidden>
+      {toolServer && <MCPToolList key={toolServer.id} serverID={toolServer.id} />}
     </Drawer>
   </div>
 }

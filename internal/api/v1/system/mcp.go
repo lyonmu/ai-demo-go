@@ -87,6 +87,26 @@ func (b *SystemApiV1Group) SystemMCPDetail(c *gin.Context) {
 	dtocode.SystemSuccess.Success(resp, c)
 }
 
+// SystemMCPToolDetails
+// @Tags System MCP
+// @Summary 查询 MCP 已发现工具的名称和介绍
+// @Param id path string true "MCP ID"
+// @Success 200 {object} dtocode.Response{data=[]agentmcp.ToolDetail}
+// @Router /v1/system/mcp/{id}/tools [get]
+func (b *SystemApiV1Group) SystemMCPToolDetails(c *gin.Context) {
+	c.Header("Cache-Control", "no-store")
+	id, ok := mcpID(c)
+	if !ok {
+		return
+	}
+	tools, err := systemsvc.MCPToolDetails(c.Request.Context(), id)
+	if err != nil {
+		mcpFailure(c, err)
+		return
+	}
+	dtocode.SystemSuccess.Success(tools, c)
+}
+
 // SystemMCPCreate
 // @Tags System MCP
 // @Summary 创建 MCP 配置（默认停用）

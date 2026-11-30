@@ -14,6 +14,11 @@ export interface MCPConfig {
 
 export type MCPPhase = 'stopped' | 'connecting' | 'running' | 'backoff' | 'circuit_open' | 'storage_error'
 
+export interface MCPToolDetail {
+  name: string
+  description: string
+}
+
 export interface MCPServer extends MCPConfig {
   id: string
   enabled: boolean

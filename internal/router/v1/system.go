@@ -19,6 +19,7 @@ func (r *SystemRouter) InitSystemRouter(group *gin.RouterGroup, apiGroup apiv1.A
 
 		systemRouter.GET("mcp/page", apiGroup.SystemMCPPage)
 		systemRouter.GET("mcp/:id", apiGroup.SystemMCPDetail)
+		systemRouter.GET("mcp/:id/tools", apiGroup.SystemMCPToolDetails)
 		systemRouter.POST("mcp", apiGroup.SystemMCPCreate)
 		systemRouter.PUT("mcp/:id", apiGroup.SystemMCPUpdate)
 		systemRouter.PUT("mcp/:id/state", apiGroup.SystemMCPSetEnabled)

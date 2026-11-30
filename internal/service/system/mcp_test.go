@@ -40,7 +40,7 @@ func TestMCPCRUDLifecycleAndRestore(t *testing.T) {
 	agentmcp.Default = agentmcp.NewManager()
 	defer func() { agentmcp.Default.Close(); agentmcp.Default = manager }()
 	server := sdk.NewServer(&sdk.Implementation{Name: "test", Version: "1"}, nil)
-	sdk.AddTool(server, &sdk.Tool{Name: "echo"}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, any, error) {
+	sdk.AddTool(server, &sdk.Tool{Name: "echo", Description: "Echoes the input."}, func(context.Context, *sdk.CallToolRequest, struct{}) (*sdk.CallToolResult, any, error) {
 		return &sdk.CallToolResult{}, nil, nil
 	})
 	remote := httptest.NewServer(sdk.NewStreamableHTTPHandler(func(*http.Request) *sdk.Server { return server }, &sdk.StreamableHTTPOptions{JSONResponse: true}))
@@ -70,6 +70,10 @@ func TestMCPCRUDLifecycleAndRestore(t *testing.T) {
 	}
 	if !enabled.Enabled || enabled.Status.State != "running" || len(agentmcp.Default.Tools()) != 1 {
 		t.Fatalf("enabled=%+v", enabled)
+	}
+	tools, err := svc.MCPToolDetails(ctx, created.ID)
+	if err != nil || len(tools) != 1 || tools[0].Name != "echo" || tools[0].Description != "Echoes the input." {
+		t.Fatalf("tool details = %+v, err = %v", tools, err)
 	}
 	oldTools := agentmcp.Default.Tools()
 	req.Name = "Updated"
@@ -101,6 +105,9 @@ func TestMCPCRUDLifecycleAndRestore(t *testing.T) {
 		t.Fatalf("failed edit changed config: %+v", detail)
 	}
 	agentmcp.Default.Close()
+	if tools, err := svc.MCPToolDetails(ctx, created.ID); err != nil || tools == nil || len(tools) != 0 {
+		t.Fatalf("tool details without a connection = %+v, err = %v", tools, err)
+	}
 	if err := svc.RestoreMCP(ctx); err != nil {
 		t.Fatal(err)
 	}
@@ -113,6 +120,9 @@ func TestMCPCRUDLifecycleAndRestore(t *testing.T) {
 	}
 	if stopped.Enabled || len(agentmcp.Default.Tools()) != 0 {
 		t.Fatal("stop failed")
+	}
+	if tools, err := svc.MCPToolDetails(ctx, created.ID); err != nil || tools == nil || len(tools) != 0 {
+		t.Fatalf("disabled tool details = %+v, err = %v", tools, err)
 	}
 	if _, err := svc.MCPUpdate(ctx, created.ID, &invalid); err != nil {
 		t.Fatal(err)

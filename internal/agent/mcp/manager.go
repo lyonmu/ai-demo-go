@@ -35,6 +35,11 @@ type Status struct {
 	Tools   []string `json:"tools"`
 }
 
+type ToolDetail struct {
+	Name        string `json:"name"`
+	Description string `json:"description"`
+}
+
 type Manager struct {
 	mu          sync.RWMutex
 	connections map[string]*Connection
@@ -247,6 +252,22 @@ func (m *Manager) Status(id string) Status {
 	}
 	return status
 }
+
+// ToolDetails 返回当前连接已发现的工具元数据。
+func (m *Manager) ToolDetails(id string) []ToolDetail {
+	m.mu.RLock()
+	defer m.mu.RUnlock()
+	c := m.connections[id]
+	if c == nil || c.ctx.Err() != nil {
+		return []ToolDetail{}
+	}
+	details := make([]ToolDetail, 0, len(c.tools))
+	for _, tool := range c.tools {
+		details = append(details, ToolDetail{Name: tool.Name, Description: tool.Description})
+	}
+	return details
+}
+
 func (m *Manager) Close() {
 	m.mu.Lock()
 	connections := m.connections
