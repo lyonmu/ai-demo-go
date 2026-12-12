@@ -22,7 +22,6 @@ import (
 )
 
 func TestChatLoadsSkillsOnlyForCurrentTurn(t *testing.T) {
-	t.Setenv("HOME", t.TempDir())
 	ctx, client := setupChatTest(t)
 	const instruction, resource = "PRIVATE_SKILL_BODY", "PRIVATE_RESOURCE_BODY"
 	svc := skillsvc.Service{}

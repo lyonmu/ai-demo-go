@@ -41,6 +41,8 @@ func setupChatTest(t *testing.T) (context.Context, *ent.Client) {
 
 func setupChatTestWithTimeout(t *testing.T, timeout time.Duration) (context.Context, *ent.Client) {
 	t.Helper()
+	// 自动发现的 Skill 会改变提示词和工具集，测试不能依赖开发机的用户或共享目录。
+	t.Setenv("HOME", t.TempDir())
 	ctx, cancel := context.WithTimeout(context.Background(), timeout)
 	t.Cleanup(cancel)
 	// 测试库是 shared-cache 的内存 SQLite：表级锁不会等待 busy handler，而是
