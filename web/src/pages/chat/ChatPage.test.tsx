@@ -8,6 +8,9 @@ const globals = {
   window: dom, document: dom.document, navigator: dom.navigator,
   HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node,
   HTMLFieldSetElement: dom.HTMLFieldSetElement, HTMLButtonElement: dom.HTMLButtonElement,
+  HTMLInputElement: dom.HTMLInputElement, HTMLFormElement: dom.HTMLFormElement,
+  HTMLLabelElement: dom.HTMLLabelElement, HTMLSlotElement: dom.HTMLSlotElement, NodeFilter: dom.NodeFilter,
+  Event: dom.Event, CustomEvent: dom.CustomEvent,
   HTMLBodyElement: dom.HTMLBodyElement, HTMLHtmlElement: dom.HTMLHtmlElement,
   SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot,
   MutationObserver: dom.MutationObserver, ResizeObserver: dom.ResizeObserver,
@@ -83,7 +86,10 @@ after(async () => {
 
 it('hides runtime details, toggles the conversation panel and offers model selection', async () => {
   globalThis.fetch = (async url => {
-    if (String(url).includes('/model/label')) return response([{ label: '模型 A', value: 'local-a', provider_name: '提供商 A', provider_id: 'p', model_id: 'api-a', is_default: true }])
+    if (String(url).includes('/model/label')) return response([
+      { label: '模型 A', value: 'local-a', provider_name: '提供商 A', provider_id: 'p', model_id: 'api-a', is_default: true },
+      { label: '模型 B', value: 'local-b', provider_name: '提供商 B', provider_id: 'p2', model_id: 'api-b', is_default: false },
+    ])
     return response({ items: [], total: 0 })
   }) as typeof fetch
   const view = render(<App><ChatPage /></App>)
@@ -93,18 +99,20 @@ it('hides runtime details, toggles the conversation panel and offers model selec
   assert.equal(view.container.querySelector('.chat-sidebar'), null)
   fireEvent.click(view.getByLabelText('展开会话列表'))
   assert.ok(view.container.querySelector('.chat-sidebar'))
-  const selector = view.getByLabelText('对话模型')
-  await waitFor(() => assert.equal(selector.closest('.ant-select')?.textContent?.trim(), '模型 A'))
-  fireEvent.mouseDown(selector.closest('.ant-select')!.querySelector('.ant-select-selector') ?? selector)
-  const popup = await waitFor(() => {
-    const element = Array.from(dom.document.querySelectorAll('.ant-cascader-dropdown:not(.ant-select-dropdown-hidden)')).at(-1)
-    assert.ok(element)
-    return element as unknown as HTMLElement
-  })
-  assert.equal(within(popup).queryByText(/跟随系统配置/), null)
-  fireEvent.click(await within(popup).findByText('提供商 A'))
-  fireEvent.click(await within(popup).findByText('模型 A'))
-  await waitFor(() => assert.equal(selector.closest('.ant-select')?.textContent?.trim(), '模型 A'))
+  const selector = view.getByRole('button', { name: '对话模型' })
+  await waitFor(() => assert.equal(selector.textContent?.trim(), '模型 A'))
+  fireEvent.click(selector)
+  const dialog = within(await view.findByRole('dialog', { name: '对话模型' }))
+  assert.equal(dialog.getByRole('button', { name: '模型 A' }).getAttribute('aria-current'), 'true')
+  fireEvent.change(dialog.getByRole('textbox', { name: '搜索对话模型' }), { target: { value: 'api-b' } })
+  assert.equal(dialog.queryByRole('button', { name: '提供商 A' }), null)
+  fireEvent.click(dialog.getByRole('button', { name: '模型 B' }))
+  await waitFor(() => assert.equal(selector.textContent?.trim(), '模型 B'))
+  fireEvent.click(selector)
+  const nextDialog = within(await view.findByRole('dialog', { name: '对话模型' }))
+  fireEvent.click(nextDialog.getByRole('button', { name: '提供商 A' }))
+  fireEvent.click(nextDialog.getByRole('button', { name: '模型 A' }))
+  await waitFor(() => assert.equal(selector.textContent?.trim(), '模型 A'))
   assert.ok(view.container.querySelector('.chat-access-mode'))
 })
 
@@ -174,7 +182,7 @@ it('deletes an inactive ordinary conversation from its row without switching the
   assert.deepEqual(deleted, [])
   assert.ok(view.getByRole('heading', { name: '当前会话' }))
   fireEvent.click(await view.findByRole('button', { name: /^删\s*除$/ }))
-  await waitFor(() => assert.equal(view.queryByRole('button', { name: '待删会话 会话操作' }), null))
+  await waitFor(() => assert.equal(view.container.querySelector('.chat-session-list [aria-label="待删会话 会话操作"]'), null))
   assert.deepEqual(deleted, ['102'])
   assert.equal(view.container.querySelector('.chat-session-list .active .chat-session-title')?.textContent, '当前会话')
 })
@@ -298,12 +306,12 @@ it('links recent running sessions to their project or ordinary list without canc
   hideProject = true
   fireEvent.click(view.getByRole('button', { name: '◌ 项目任务 正在运行 · 项目' }))
   await waitFor(() => assert.ok(view.container.querySelector('.project-group-name.selected')))
-  assert.equal((view.getByRole('radio', { name: '项目' }) as HTMLInputElement).checked, true)
+  assert.equal(view.getByRole('radio', { name: '项目' }).getAttribute('aria-checked'), 'true')
   assert.equal(view.container.querySelector('.project-conversation.active')?.textContent, '项目任务')
   await act(async () => { streams[0].start(); streams[1].start() })
   assert.equal(view.container.querySelector('.project-conversation.active')?.textContent, '项目任务')
   fireEvent.click(view.getByRole('button', { name: '◌ 普通任务 正在运行' }))
-  assert.equal((view.getByRole('radio', { name: '对话' }) as HTMLInputElement).checked, true)
+  assert.equal(view.getByRole('radio', { name: '对话' }).getAttribute('aria-checked'), 'true')
   assert.equal(view.container.querySelector('.chat-session-list .active .chat-session-title')?.textContent, '普通任务')
   fireEvent.change(view.getByLabelText('搜索对话标题前缀'), { target: { value: '无匹配项' } })
   fireEvent.click(view.getByRole('button', { name: '◌ 普通任务 正在运行' }))
@@ -313,7 +321,7 @@ it('links recent running sessions to their project or ordinary list without canc
   await waitFor(() => assert.ok(resolveProject))
   fireEvent.click(view.getByRole('button', { name: '◌ 普通任务 正在运行' }))
   await act(async () => { resolveProject!(response(project)) })
-  assert.equal((view.getByRole('radio', { name: '对话' }) as HTMLInputElement).checked, true)
+  assert.equal(view.getByRole('radio', { name: '对话' }).getAttribute('aria-checked'), 'true')
   assert.equal(view.container.querySelector('.project-group'), null)
   assert.ok(streams.every(stream => !stream.signal.aborted))
 })
@@ -378,7 +386,7 @@ it('runs two conversations through assistant-ui and retains them across system n
   fireEvent.change(view.getByLabelText('对话消息'), { target: { value: 'first task' } })
   fireEvent.click(view.getByLabelText('发送消息'))
   await waitFor(() => assert.equal(streams.length, 1))
-  fireEvent.click(view.getByRole('button', { name: 'plus 新建对话' }))
+  fireEvent.click(view.getByRole('button', { name: '新建对话' }))
   fireEvent.change(view.getByLabelText('对话消息'), { target: { value: 'second task' } })
   fireEvent.keyDown(view.getByLabelText('对话消息'), { key: 'Enter' })
   await waitFor(() => assert.equal(streams.length, 2))
@@ -396,7 +404,7 @@ it('runs two conversations through assistant-ui and retains them across system n
   assert.ok(view.getByText('first answer'))
   // 首轮 start 后立即读取会话详情，本地列表改用持久化标题。
   fireEvent.click(await view.findByRole('button', { name: '◌ 已完成的测试 正在运行' }))
-  fireEvent.click(view.getByRole('button', { name: 'stop 停止' }))
+  fireEvent.click(view.getByRole('button', { name: '停止' }))
   await waitFor(() => assert.equal(streams[1].signal.aborted, true))
   assert.equal(streams[0].signal.aborted, false)
 })

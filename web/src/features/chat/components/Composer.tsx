@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, Button, Select, Tag, Tooltip } from 'antd'
-import { ModelCascader } from '../../providers/ModelCascader'
+import { ChatModelPicker } from './ChatModelPicker'
+import { GlassButton } from '../../../components/liquid-glass/glass-button'
+import { ArrowUpIcon, FileTextIcon, FolderOpenIcon, ShieldCheckIcon, StopIcon } from '@phosphor-icons/react'
 import { useModelLabels } from '../../providers/useModelLabels'
-import type { ModelLabelOption } from '../../providers/types'
-import { FileTextOutlined, FolderOpenOutlined, SafetyCertificateOutlined, SendOutlined, StopOutlined } from '@ant-design/icons'
 import { ComposerPrimitive, useAui } from '@assistant-ui/react'
 import { activeMention } from '../mentions'
 import { useReferences } from '../useReferences'
@@ -78,7 +78,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
       <ComposerPrimitive.Root className="chat-composer" onSubmit={event => { if (disabled || streaming) event.preventDefault() }}>
         {error && <Alert type="error" title={error} action={<Button size="small" onClick={retry}>重试</Button>} />}
         {references.length > 0 && <div className="chat-reference-chips" aria-label="已选择的引用">
-          {references.map(reference => <Tag key={`${reference.type}:${reference.path}`} closable onClose={() => onReferencesChange(references.filter(item => !(item.type === reference.type && item.path === reference.path)))} icon={reference.type === 'directory' ? <FolderOpenOutlined /> : <FileTextOutlined />}>
+          {references.map(reference => <Tag key={`${reference.type}:${reference.path}`} closable onClose={() => onReferencesChange(references.filter(item => !(item.type === reference.type && item.path === reference.path)))} icon={reference.type === 'directory' ? <FolderOpenIcon aria-hidden /> : <FileTextIcon aria-hidden />}>
             {reference.type === 'directory' ? '目录 · ' : ''}{reference.path}
           </Tag>)}
         </div>}
@@ -86,7 +86,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
         {mention && <div className="chat-mention-popover" ref={mentionPopover}>
           <div className="chat-mention-heading"><span>引用项目文件或目录</span><span>↑↓ 选择 · Enter 插入或加载 · Esc 关闭</span></div>
           {filesLoading ? <div className="chat-mention-empty" role="status">正在搜索文件…</div> : !candidates.length ? !filesError && <div className="chat-mention-empty" role="status">没有匹配文件，试试文件名或相对路径</div> : <div role="listbox" id="project-file-mentions" aria-label="项目文件">
-            {candidates.map((candidate, index) => <button type="button" role="option" aria-selected={selectedIndex === index} id={`file-mention-${index}`} tabIndex={-1} key={`${candidate.type}:${candidate.path}`} onMouseDown={event => event.preventDefault()} onClick={() => chooseReference(candidate)} className={selectedIndex === index ? 'selected' : ''}>{candidate.type === 'directory' ? <FolderOpenOutlined /> : <FileTextOutlined />}<span>{candidate.path === '.' && candidate.type === 'directory' ? '项目根目录' : candidate.path}</span></button>)}
+            {candidates.map((candidate, index) => <button type="button" role="option" aria-selected={selectedIndex === index} id={`file-mention-${index}`} tabIndex={-1} key={`${candidate.type}:${candidate.path}`} onMouseDown={event => event.preventDefault()} onClick={() => chooseReference(candidate)} className={selectedIndex === index ? 'selected' : ''}>{candidate.type === 'directory' ? <FolderOpenIcon aria-hidden /> : <FileTextIcon aria-hidden />}<span>{candidate.path === '.' && candidate.type === 'directory' ? '项目根目录' : candidate.path}</span></button>)}
           </div>}
           {filesError && <div className="chat-mention-empty" role="alert">{filesError}</div>}
           {nextCursor && !filesLoading && <Button id="mention-load-more" type="text" size="small" loading={loadingMore} disabled={loadingMore} className={selectedIndex === candidates.length ? 'selected' : ''} onMouseDown={event => event.preventDefault()} onClick={loadMore} onBlur={event => { if (!retainsMentionFocus(event.relatedTarget)) setDismissed(true) }}>加载更多</Button>}
@@ -142,7 +142,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
         <div className="chat-composer-bottom">
           <Tooltip title={permissionOptions.find(option => option.value === permissionMode)?.title}>
             <span className={`chat-access-mode${projectId ? ' is-full' : ''}`} aria-label="会话权限模式">
-              <SafetyCertificateOutlined />
+              <ShieldCheckIcon aria-hidden />
               <Select
                 aria-label="会话权限模式"
                 size="small"
@@ -159,23 +159,15 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
             {onSkillSelectionsChange && <SkillPicker key={conversationId ?? projectId ?? 'ordinary'} projectId={projectId}
               conversationId={conversationId} selected={skillSelections} disabled={disabled || streaming} onChange={onSkillSelectionsChange} />}
             <ContextProgress conversationId={conversationId} turnCount={turnCount} />
-            <ModelCascader
-              aria-label="对话模型"
-              className="chat-model-select"
-              value={modelId}
-              onChange={onModelChange}
-              disabled={streaming || disabled}
-              loading={loading}
-              models={models as ModelLabelOption[]}
-              defaultOption
-              displayLeafOnly
-              placement="bottomRight"
-            />
+            <ChatModelPicker value={modelId} onChange={onModelChange} disabled={streaming || disabled} loading={loading} models={models} />
             {streaming ? (
-              <ComposerPrimitive.Cancel className="chat-stop"><StopOutlined /> 停止</ComposerPrimitive.Cancel>
+              <ComposerPrimitive.Cancel className="chat-stop"><StopIcon aria-hidden /> 停止</ComposerPrimitive.Cancel>
             ) : (
               <Tooltip title="Enter 发送，Shift + Enter 换行。AI 内容可能有误，请核实重要信息。">
-                <span><ComposerPrimitive.Send className="chat-send" aria-label="发送消息" disabled={!value.trim() || disabled}><SendOutlined /></ComposerPrimitive.Send></span>
+                <span><ComposerPrimitive.Send asChild disabled={!value.trim() || disabled}>
+                  <GlassButton aria-label="发送消息" material="tinted" size="lg" className="w-12 bg-k-glass-action px-0! text-white"
+                    icon={<ArrowUpIcon aria-hidden />} />
+                </ComposerPrimitive.Send></span>
               </Tooltip>
             )}
           </div>

@@ -1,7 +1,6 @@
 import { MEMORY_ENABLED } from '../../app/features'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
-import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Segmented, Spin, Tooltip } from 'antd'
-import { AppstoreOutlined, CodeOutlined, DeleteOutlined, EditOutlined, MessageOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Spin, Tooltip } from 'antd'
 import { useConversations } from '../../features/chat/useConversations'
 import { useConversationActions } from '../../features/chat/useConversationActions'
 import { useWorkspaceChat } from '../../features/chat/chatContext'
@@ -11,8 +10,9 @@ import { MessageList } from '../../features/chat/components/MessageList'
 import { AssistantThread } from '../../features/chat/components/AssistantThread'
 import { Composer } from '../../features/chat/components/Composer'
 import { ApprovalCard } from '../../features/chat/components/ApprovalCard'
+import { GlassTabs } from '../../components/liquid-glass/glass-tabs'
 import { CommandBar } from '../../components/layout/CommandBar'
-import { FolderIcon, ListIcon, SidebarSimpleIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, CaretRightIcon, ChatCircleDotsIcon, CodeIcon, DotsThreeIcon, FolderIcon, ListIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, PuzzlePieceIcon, SidebarSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { ProjectPanel } from '../../features/project/ProjectPanel'
 import type { Project } from '../../features/project/api'
 import { fetchProject } from '../../features/project/api'
@@ -22,11 +22,12 @@ import './chat.css'
 // 代码浏览器连同 diff 视图库只在打开时加载，避免进入主包。
 const CodeBrowserDrawer = lazy(() => import('../../features/code/components/CodeBrowserDrawer').then(module => ({ default: module.CodeBrowserDrawer })))
 const ProjectSkillsDrawer = lazy(() => import('../../features/skills/ProjectSkillsDrawer').then(module => ({ default: module.ProjectSkillsDrawer })))
+const workspaceViews = [{ value: '对话', label: '对话' }, { value: '项目', label: '项目' }] as const
 const titleJobLabels: Record<TitleJobStatus, string> = { pending: '标题排队中', running: '正在生成标题', succeeded: '标题已生成', failed: '标题生成失败', canceled: '标题生成已取消' }
 
 export function ChatPage() {
   const { message } = App.useApp()
-  const [view, setView] = useState('对话')
+  const [view, setView] = useState<'对话' | '项目'>('对话')
   const [project, setProject] = useState<Project>()
   const [target, setTarget] = useState<ConversationTarget>()
   const projectConversations = useRef<{ projectId: string; items: readonly ConversationTarget[] }>(undefined)
@@ -116,9 +117,12 @@ export function ChatPage() {
   const showConversations = view === '对话' || !!project || !!chat.projectId || !!chat.turns.length
   const activeProjectId = chat.conversation ? chat.conversation.project_id : chat.projectId ?? (view === '项目' ? project?.id : undefined)
   const sidebar = <div className="chat-sidebar-inner">
-    <div className="chat-sidebar-head"><div className="chat-sidebar-title"><h2>对话管理</h2><Button size="small" icon={<PlusOutlined />} disabled={saving || !showConversations} onClick={() => select('')}>新建对话</Button></div>
-      {view === '对话' && <Input aria-label="搜索对话标题前缀" placeholder="搜索对话（标题前缀）" prefix={<SearchOutlined />} value={sessions.keyword} onChange={event => sessions.search(event.target.value)} allowClear maxLength={200} />}
-      <Segmented size="small" value={view} options={['对话', '项目']} disabled={saving} onChange={value => { setView(value); chooseProject(undefined) }} />
+    <div className="chat-sidebar-head"><div className="chat-sidebar-title"><h2>对话管理</h2><Button size="small" icon={<PlusIcon aria-hidden />} disabled={saving || !showConversations} onClick={() => select('')}>新建对话</Button></div>
+      {view === '对话' && <Input aria-label="搜索对话标题前缀" placeholder="搜索对话（标题前缀）" prefix={<MagnifyingGlassIcon aria-hidden />} value={sessions.keyword} onChange={event => sessions.search(event.target.value)} allowClear maxLength={200} />}
+      <fieldset className="chat-view-switch" disabled={saving}>
+        <GlassTabs aria-label="对话或项目" size="sm" value={view} options={workspaceViews} highlightClassName="bg-k-glass-segment"
+          onValueChange={value => { if (!saving) { setView(value); chooseProject(undefined) } }} />
+      </fieldset>
     </div>
     {view === '项目' && <ProjectPanel selected={project} disabled={saving} onSelect={chooseProject} activeId={chat.id || chat.sessionKey} reveal={target} localTarget={visibleTarget} refreshVersion={projectVersion} onSelectedConversations={trackProjectConversations} onConversationRemove={removeFromList} streamingConversationIds={streamingConversationIds} onConversationSelect={(value, id) => { setProject(value); select(id) }} />}
     {view === '对话' && <><div className="chat-session-status">
@@ -128,11 +132,11 @@ export function ChatPage() {
       {!sessions.loading && !sessions.error && !conversationItems.length && <p className="chat-center chat-muted">暂无对话</p>}
     </div>
     <VirtualList key={`${sessions.keyword}:${project?.id}:${view}`} className="chat-session-list" items={conversationItems} itemKey={item => item.id} estimate={76} onEnd={sessions.loadMore} reveal={target && { key: visibleTarget!.id, request: target }} renderItem={item => <div className="chat-session-row">
-      <button className={`chat-session ${(chat.id || chat.sessionKey) === item.id ? 'active' : ''}`} disabled={saving} onClick={() => select(item.id)}><span className="chat-session-title"><MessageOutlined className="session-icon" aria-hidden="true" /><span className="chat-session-text">{item.title}</span></span><span className="chat-session-meta"><span>{item.model_name || '默认模型'}</span>{item.last_message_at && <time>{new Date(item.last_message_at).toLocaleDateString()}</time>}</span></button>
+      <button className={`chat-session ${(chat.id || chat.sessionKey) === item.id ? 'active' : ''}`} disabled={saving} onClick={() => select(item.id)}><span className="chat-session-title"><ChatCircleDotsIcon className="session-icon" aria-hidden="true" /><span className="chat-session-text">{item.title}</span></span><span className="chat-session-meta"><span>{item.model_name || '默认模型'}</span>{item.last_message_at && <time>{new Date(item.last_message_at).toLocaleDateString()}</time>}</span></button>
       {(item !== extraConversationItem || targetSession?.id) && <ConversationRowMenu title={item.title} disabled={saving || streamingConversationIds.has(item.id)} onRemove={() => removeFromList(item.id, conversationItems)} />}
     </div>} /></>}
     {local.length > 0 && <div className="chat-local-sessions" aria-label="本地会话"><h3>进行中与最近会话</h3>{local.map(item => <div className="chat-session-row" key={item.key}>
-      <button className={`chat-session ${item.key === chat.sessionKey ? 'active' : ''}`} disabled={saving} onClick={() => selectLocal(item)}><span className="chat-session-title"><MessageOutlined className="session-icon" aria-hidden="true" /><span className="chat-session-text">{item.streaming ? '◌ ' : ''}{item.title}</span></span><span className="chat-session-meta">{item.streaming ? '正在运行' : item.draft ? '草稿' : '查看结果'}{item.projectId ? ' · 项目' : ''}</span></button>
+      <button className={`chat-session ${item.key === chat.sessionKey ? 'active' : ''}`} disabled={saving} onClick={() => selectLocal(item)}><span className="chat-session-title"><ChatCircleDotsIcon className="session-icon" aria-hidden="true" /><span className="chat-session-text">{item.streaming ? '◌ ' : ''}{item.title}</span></span><span className="chat-session-meta">{item.streaming ? '正在运行' : item.draft ? '草稿' : '查看结果'}{item.projectId ? ' · 项目' : ''}</span></button>
       {item.id && <ConversationRowMenu title={item.title} disabled={saving || item.streaming} onRemove={() => removeFromWorkspace(item.id, item.projectId)} />}
     </div>)}</div>}
   </div>
@@ -147,26 +151,26 @@ export function ChatPage() {
     {!sidebarCollapsed && <aside className="chat-sidebar">{sidebar}</aside>}
     <Drawer title="对话管理" placement="left" open={showSidebar} onClose={() => setShowSidebar(false)} styles={{ body: { padding: 0 } }}>{sidebar}</Drawer>
     <section className="chat-main">
-      <header className="chat-header"><div className="chat-header-title">{project && <span className="chat-project-crumb"><FolderIcon aria-hidden />{project.name}</span>}<h1>{chat.conversation?.title || (project ? `${project.name} · 新对话` : '新对话')}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
+      <header className="chat-header"><div className="chat-header-title">{project && <span className="chat-project-crumb"><FolderIcon aria-hidden /><span title={project.name}>{project.name}</span><CaretRightIcon aria-hidden /></span>}<h1>{chat.conversation?.title || '新对话'}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
         <div className="chat-header-actions">
           {activeProjectId && <Tooltip title="项目 Skill"><Button type="text" aria-label="项目 Skill" aria-haspopup="dialog"
-            icon={<AppstoreOutlined />} onClick={() => setSkillProject(activeProjectId)} /></Tooltip>}
-          {activeProjectId && <Button type="text" aria-label="查看代码与改动" icon={<CodeOutlined />} disabled={!chat.id || chat.streaming || saving || chat.loading} onClick={() => setCodeOpen(true)} />}
-          <Dropdown key={chat.sessionKey} menu={{ items: [...(activeProjectId ? [{ key: 'code', label: '查看代码与改动', icon: <CodeOutlined /> }] : []), { key: 'reload', label: '重新加载历史', icon: <ReloadOutlined /> }, { key: 'generate-title', label: '补生成标题', disabled: chat.conversation?.title !== '新对话' }, { key: 'rename', label: '重命名', icon: <EditOutlined />, disabled: !chat.conversation }, ...(MEMORY_ENABLED ? [{
+            icon={<PuzzlePieceIcon aria-hidden />} onClick={() => setSkillProject(activeProjectId)} /></Tooltip>}
+          {activeProjectId && <Button type="text" aria-label="查看代码与改动" icon={<CodeIcon aria-hidden />} disabled={!chat.id || chat.streaming || saving || chat.loading} onClick={() => setCodeOpen(true)} />}
+          <Dropdown key={chat.sessionKey} menu={{ items: [...(activeProjectId ? [{ key: 'code', label: '查看代码与改动', icon: <CodeIcon aria-hidden /> }] : []), { key: 'reload', label: '重新加载历史', icon: <ArrowClockwiseIcon aria-hidden /> }, { key: 'generate-title', label: '补生成标题', disabled: chat.conversation?.title !== '新对话' }, { key: 'rename', label: '重命名', icon: <PencilSimpleIcon aria-hidden />, disabled: !chat.conversation }, ...(MEMORY_ENABLED ? [{
             key: 'memory', label: '本会话记忆', disabled: !chat.conversation,
             children: [
               { key: 'memory-inherit', label: '继承全局' },
               { key: 'memory-readonly', label: '只读（不自动学习）' },
               { key: 'memory-off', label: '关闭（本会话不记忆）' },
             ],
-          }] : []), { key: 'delete', label: '删除对话', danger: true, icon: <DeleteOutlined />, disabled: !chat.conversation }], onClick: ({ key }) => {
+          }] : []), { key: 'delete', label: '删除对话', danger: true, icon: <TrashIcon aria-hidden />, disabled: !chat.conversation }], onClick: ({ key }) => {
             if (key === 'code') { setCodeOpen(true); return }
             if (key === 'reload') void chat.select(chat.id)
             if (key === 'generate-title') { void generateTitle(); return }
             if (key === 'rename') { setTitle(chat.conversation?.title ?? ''); setRenaming(true) }
             if (key === 'delete') { removeFromWorkspace(chat.id, chat.conversation?.project_id); return }
             if (key.startsWith('memory-')) void update({ memory_mode: key.slice('memory-'.length) })
-          } }}><Button aria-label="更多会话操作" type="text" icon={<MoreOutlined />} disabled={!chat.id || chat.streaming || saving || chat.loading} /></Dropdown>
+          } }}><Button aria-label="更多会话操作" type="text" icon={<DotsThreeIcon aria-hidden />} disabled={!chat.id || chat.streaming || saving || chat.loading} /></Dropdown>
         </div>
       </header>
       {chat.error && <Alert type="error" title={chat.error} showIcon />}

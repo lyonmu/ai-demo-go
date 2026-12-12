@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { Cascader } from 'antd'
+import { groupModelLabels } from './modelLabels'
 import type { ModelLabelOption } from './types'
 
 interface ModelOption {
@@ -26,18 +27,11 @@ interface Props {
 
 export function ModelCascader({ models, value, onChange, placeholder = '未配置', defaultOption = false, displayLeafOnly = false, ...props }: Props) {
   const defaultModel = models.find(model => model.is_default)
-  const options = useMemo(() => {
-    const providers = new Map<string, ModelOption>()
-    for (const model of models) {
-      let provider = providers.get(model.provider_id)
-      if (!provider) {
-        provider = { value: model.provider_id, label: model.provider_name, children: [] }
-        providers.set(model.provider_id, provider)
-      }
-      provider.children!.push({ value: model.value, label: model.label, modelId: model.model_id })
-    }
-    return [...providers.values()]
-  }, [models])
+  const options = useMemo<ModelOption[]>(() => groupModelLabels(models).map(group => ({
+    value: group.id,
+    label: group.name,
+    children: group.models.map(model => ({ value: model.value, label: model.label, modelId: model.model_id })),
+  })), [models])
   // 空值表示跟随系统默认模型：收起时展示该模型，下拉里也把它标记为选中项。
   const current = models.find(model => model.value === value) ?? (defaultOption && !value ? defaultModel : undefined)
   return <Cascader<ModelOption>

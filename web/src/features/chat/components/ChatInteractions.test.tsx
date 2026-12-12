@@ -7,6 +7,10 @@ const dom = new Window({ url: 'http://localhost' })
 const globals = {
   window: dom, document: dom.document, navigator: dom.navigator,
   HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node,
+  HTMLFieldSetElement: dom.HTMLFieldSetElement, HTMLButtonElement: dom.HTMLButtonElement,
+  HTMLInputElement: dom.HTMLInputElement, HTMLFormElement: dom.HTMLFormElement,
+  HTMLLabelElement: dom.HTMLLabelElement, NodeFilter: dom.NodeFilter,
+  Event: dom.Event, CustomEvent: dom.CustomEvent,
   SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot,
   CSSStyleSheet: dom.CSSStyleSheet,
   DOMParser: dom.DOMParser, XMLSerializer: dom.XMLSerializer,

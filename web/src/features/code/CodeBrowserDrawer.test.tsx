@@ -3,7 +3,17 @@ import { after, afterEach, it } from 'node:test'
 import assert from 'node:assert/strict'
 import { Window } from 'happy-dom'
 
-const dom = new Window({ url: 'http://localhost' })
+const dom = new Window({
+  url: 'http://localhost',
+  settings: {
+    // 仅在当前测试窗口模拟 diff 视图库使用的 2D 文本测量。
+    canvasAdapter: {
+      getContext: (_caller, kind) => kind === '2d' ? { font: '', measureText: (text: string) => ({ width: text.length * 7 }) } as never : null,
+      toDataURL: () => '',
+      toBlob: (_caller, callback) => callback(null),
+    },
+  },
+})
 const globals = {
   window: dom, document: dom.document, navigator: dom.navigator,
   HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node,
@@ -17,8 +27,6 @@ const globals = {
 }
 const previous = new Map(Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]))
 for (const [key, value] of Object.entries(globals)) Object.defineProperty(globalThis, key, { configurable: true, writable: true, value })
-// diff 视图库用 canvas 测量文本宽度，happy-dom 不提供 2d context。
-dom.HTMLCanvasElement.prototype.getContext = (() => ({ font: '', measureText: (text: string) => ({ width: text.length * 7 }) })) as never
 const { render, fireEvent, cleanup, waitFor, act, within } = await import('@testing-library/react')
 const { App } = await import('antd')
 const { CodeBrowserDrawer } = await import('./components/CodeBrowserDrawer')
