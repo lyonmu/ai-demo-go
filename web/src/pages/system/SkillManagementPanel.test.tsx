@@ -35,7 +35,7 @@ after(async () => {
 
 it('separates the two global sources and applies changes after server confirmation', async () => {
   let user: SkillItem | undefined = { id: 'u', name: 'personal-review', description: '用户包', source: 'user', relative_dir: 'personal-review', enabled: false, status: 'disabled', can_delete: true }
-  const shared: SkillItem = { id: 's', name: 'shared-review', description: '共享包', source: 'shared', relative_dir: 'shared-review', enabled: false, status: 'disabled', can_delete: false }
+  const shared: SkillItem = { id: 's', name: 'shared-review', description: '共享包', source: 'shared', relative_dir: 'shared-review', enabled: true, status: 'active', can_delete: false }
   const revision = 'b'.repeat(64)
   globalThis.fetch = (async (url, options) => {
     const path = new URL(String(url), 'http://localhost').pathname
@@ -54,10 +54,12 @@ it('separates the two global sources and applies changes after server confirmati
   }) as typeof fetch
 
   const view = render(<App><SkillManagementPanel /></App>)
-  const userGroup = within(await view.findByRole('region', { name: 'Kaguya 用户' }))
+  const userGroup = within(await view.findByRole('region', { name: '用户目录' }))
   const sharedGroup = within(view.getByRole('region', { name: '全局共享' }))
   assert.ok(userGroup.getByText('~/.kaguya/skills/'))
   assert.ok(sharedGroup.getByText('~/.agents/skills/'))
+  assert.equal(sharedGroup.getByRole('switch').getAttribute('aria-checked'), 'true')
+  assert.equal(userGroup.getByRole('switch').getAttribute('aria-checked'), 'false')
   assert.equal(sharedGroup.queryByRole('button', { name: '删除' }), null)
   assert.ok(sharedGroup.getByRole('button', { name: '复制' }))
   fireEvent.click(await userGroup.findByRole('switch', { name: /personal-review/ }))

@@ -302,9 +302,9 @@ The models.dev model catalog (`models.json`), deduplicated by model and sorted b
 
 ### 4.6 Skills
 
-Open **AI configuration → Skill 管理** for the two user-level sources. In `~/.kaguya/skills/` you can create, import, preview, enable, disable, and delete skills. Shared skills in `~/.agents/skills/` can be previewed, enabled or disabled in Kaguya, and copied to the user directory or a registered project. Copies include the package resources.
+Open **AI configuration → Skill 管理** for the two user-level sources. In the user directory (用户目录) at `~/.kaguya/skills/` you can create, import, preview, enable, disable, and delete skills. Shared skills in `~/.agents/skills/` can be previewed, enabled or disabled in Kaguya, and copied to the user directory or a registered project. Copies include the package resources.
 
-In a selected project, open **项目 Skill** from the chat header to manage `.skill/` and `.Skill/` in the project root, including before sending the first message. Each package is an immediate subdirectory containing `SKILL.md`. Skills are disabled by default and changes apply from the next turn. Project chats take the first valid enabled match in this order: `.skill/`, `.Skill/`, Kaguya user, then shared. Ordinary chats use the last two sources.
+In a selected project, open **项目 Skill** from the chat header to manage `.skill/` and `.Skill/` in the project root, including before sending the first message. Each package is an immediate subdirectory containing `SKILL.md`. Valid skills are enabled by default when discovered, created, or imported. Manually disabled skills stay off across refreshes and restarts. Changes apply from the next turn. Project chats take the first valid enabled match in this order: `.skill/`, `.Skill/`, the user directory, then the shared directory. Ordinary chats use the last two sources.
 
 Models with tool calling see available names and descriptions first. Loading instructions and reading package text resources follow the existing approval mode. You can also choose a skill in the composer via **本轮 Skill** for just that turn. Skill instructions and resources read through the dedicated tools stay in the current model context, and history records the loading activity.
 

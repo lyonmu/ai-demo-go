@@ -69,9 +69,9 @@ export function SkillInstallDialog({ projectId, action, onClose, onSaved }: {
     setSaving(true)
     setError('')
     try {
-      await createSkill(payload, controller.signal)
+      const item = await createSkill(payload, controller.signal)
       if (!controller.signal.aborted) {
-        void message.success('Skill 已添加，可在列表中启用')
+        void message.success(item.status === 'active' ? 'Skill 已添加并启用' : 'Skill 已添加')
         onSaved()
         onClose()
       }
@@ -103,7 +103,7 @@ export function SkillInstallDialog({ projectId, action, onClose, onSaved }: {
         <ImportSource projectId={projectId} />
       </Form.Item> : <>
         <Form.Item name="target" label="复制到" rules={[{ required: true }]}>
-          <Select options={[{ value: 'user', label: 'Kaguya 用户目录' }, { value: 'project', label: '项目' }]} />
+          <Select options={[{ value: 'user', label: skillSourceLabels.user }, { value: 'project', label: skillSourceLabels.project }]} />
         </Form.Item>
         {target === 'project' && <Form.Item name="projectId" label="目标项目" rules={[{ required: true, message: '请选择项目' }]}>
           <ProjectDestination />

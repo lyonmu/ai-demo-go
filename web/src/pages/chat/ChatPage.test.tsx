@@ -522,6 +522,6 @@ it('opens the Skill drawer for a selected project before sending and keeps ordin
   fireEvent.click(view.getByLabelText('本轮 Skill'))
   const candidate = await view.findByRole('checkbox', { name: /shared-review/ })
   fireEvent.click(candidate)
-  assert.ok(within(view.getByLabelText('已选择的 Skill')).getByText('shared-review · Kaguya 用户'))
+  assert.ok(within(view.getByLabelText('已选择的 Skill')).getByText('shared-review · 用户目录'))
   assert.equal(requests.at(-1), '/kaguya/api/v1/skills/effective')
 })

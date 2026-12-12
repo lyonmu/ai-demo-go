@@ -42,7 +42,7 @@ export type SkillCreate = { source: 'project' | 'user'; project_id?: string } & 
 
 export const skillSourceLabels: Record<SkillSource, string> = {
   project: '项目',
-  user: 'Kaguya 用户',
+  user: '用户目录',
   shared: '全局共享',
 }
 
