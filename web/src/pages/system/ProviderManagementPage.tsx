@@ -379,7 +379,7 @@ export function ProviderManagementPage() {
       title: '提供商',
       dataIndex: 'provider_name',
       key: 'provider_name',
-      width: 210,
+      width: 160,
       render: (value: string) => (
         <span className="inline-flex items-center gap-2 font-medium text-k-text">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-k-selected text-k-primary">
@@ -390,13 +390,13 @@ export function ProviderManagementPage() {
       ),
     },
     {
-      title: '类型', dataIndex: 'provider_type', key: 'provider_type', width: 130,
+      title: '类型', dataIndex: 'provider_type', key: 'provider_type', width: 110,
       render: (value: string) => <Tag>{value === 'opencode-go' ? 'OpenCode Go' : '标准'}</Tag>,
     },
     {
       title: '模型协议',
       key: 'model_protocols',
-      width: 180,
+      width: 148,
       render: (_, provider) => {
         const protocols = Array.from(new Set((provider.models ?? []).map(model => model.api_protocol)))
         if (!protocols.length) return <span className="text-[12px] text-k-text-subtle">—</span>
@@ -415,10 +415,11 @@ export function ProviderManagementPage() {
       title: 'Base URL',
       dataIndex: 'base_url',
       key: 'base_url',
-      ellipsis: true,
+      width: 220,
+      ellipsis: { showTitle: false },
       render: (value: string) => (
-        <Tooltip title={value || '未配置 Base URL'}>
-          <span className="font-mono text-[12px] text-k-text-muted">
+        <Tooltip title={value || '未配置 Base URL'} trigger={['hover', 'focus']}>
+          <span tabIndex={value ? 0 : undefined} className="font-mono text-[12px] text-k-text-muted">
             {value || '未配置'}
           </span>
         </Tooltip>
@@ -428,7 +429,7 @@ export function ProviderManagementPage() {
       title: 'API Key',
       dataIndex: 'api_key',
       key: 'api_key',
-      width: 190,
+      width: 148,
       render: (value: string, record: AIProvider) =>
         record.api_key_set ? (
           <Space size={2}>
@@ -453,7 +454,7 @@ export function ProviderManagementPage() {
       title: '模型',
       dataIndex: 'models',
       key: 'models',
-      width: 90,
+      width: 60,
       align: 'center',
       render: (models: AIModel[]) => <Tag>{models?.length ?? 0}</Tag>,
     },
@@ -461,7 +462,7 @@ export function ProviderManagementPage() {
       title: '操作',
       key: 'actions',
       fixed: 'right',
-      width: 230,
+      width: 194,
       render: (_, provider) => (
         <Space size={4}>
           <Button
@@ -482,7 +483,7 @@ export function ProviderManagementPage() {
             onConfirm={() => removeProvider(provider)}
             title={`确认删除 ${provider.provider_name}？`}
           >
-            <Button danger icon={<DeleteOutlined />} size="small" type="text" />
+            <Button aria-label={`删除提供商 ${provider.provider_name}`} danger icon={<DeleteOutlined />} size="small" type="text" />
           </Popconfirm>
         </Space>
       ),
@@ -579,7 +580,7 @@ export function ProviderManagementPage() {
         </Space>
       </div>
 
-      <Card className="mb-3 border-k-border! bg-k-surface! shadow-none">
+      <Card className="mb-3! border-k-border! bg-k-surface! shadow-none">
         <Form
           form={filterForm}
           layout="vertical"
@@ -636,7 +637,7 @@ export function ProviderManagementPage() {
             total: data.total,
           }}
           rowKey="id"
-          scroll={{ x: 1050 }}
+          scroll={{ x: 1040 }}
         />
       </Card>
 
