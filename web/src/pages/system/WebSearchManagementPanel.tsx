@@ -1,3 +1,5 @@
+import { CheckIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { useEffect, useState } from 'react'
 import { Alert, App, Button, Card, Form, Input, Spin, Switch, Typography } from 'antd'
 import { fetchWebSearchConfig, updateWebSearchConfig } from '../../features/system-info/webSearchApi'
@@ -44,7 +46,7 @@ export function WebSearchManagementPanel() {
   }
 
   return <div className="mx-auto w-full max-w-[1480px] px-6 pt-4 pb-8 max-[620px]:px-3.5">
-    <h2 className="mb-4 text-[22px] font-medium text-k-text">联网搜索管理</h2>
+    <h2 className="mb-4 lunar-page-title">联网搜索管理</h2>
     <Card title="DeepSeek" className="max-w-[720px]">
       <Typography.Paragraph type="secondary">为支持工具调用的聊天模型提供网页搜索（web_search）和网页抓取（web_fetch）。两个接口分别按成功且有结果的请求计费。</Typography.Paragraph>
       {loadError ? <Alert type="error" title={loadError} showIcon action={<Button onClick={() => { setLoadError(''); setRevision(value => value + 1) }}>重试</Button>} /> : !config && <Spin />}
@@ -57,7 +59,7 @@ export function WebSearchManagementPanel() {
           <Input.Password aria-label="DeepSeek API Key" autoComplete="new-password" maxLength={2048}
             placeholder={config?.key_configured ? '已配置，留空保留现有密钥' : '请输入 DeepSeek API Key'} />
         </Form.Item>
-        <Button type="primary" htmlType="submit" loading={saving}>保存配置</Button>
+        <GlassPrimaryButton type="submit" icon={<CheckIcon aria-hidden />} loading={saving}>保存配置</GlassPrimaryButton>
       </Form>
     </Card>
   </div>

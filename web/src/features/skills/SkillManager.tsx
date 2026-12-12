@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Alert, App, Button, Empty, Input, Modal, Skeleton, Space, Switch, Tag, Typography } from 'antd'
+import { PlusIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
 import { deleteSkill, fetchSkill, setSkillEnabled } from './api'
 import { SkillInstallDialog } from './SkillInstallDialog'
@@ -86,7 +88,9 @@ export function SkillManager({ projectId }: { projectId?: string }) {
       <Space wrap>
         <Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>刷新</Button>
         <Button onClick={() => setInstall('import')}>导入</Button>
-        <Button type="primary" icon={<PlusOutlined />} onClick={() => setInstall('create')}>新建</Button>
+        {projectId
+          ? <Button type="primary" icon={<PlusOutlined />} onClick={() => setInstall('create')}>新建</Button>
+          : <GlassPrimaryButton icon={<PlusIcon aria-hidden />} onClick={() => setInstall('create')}>新建</GlassPrimaryButton>}
       </Space>
     </div>
     {error && <Alert type="error" title={error} showIcon className="mb-3" />}

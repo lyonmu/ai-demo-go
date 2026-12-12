@@ -21,6 +21,8 @@ class TestResizeObserver {
 const globals = {
   window: dom, document: dom.document, navigator: dom.navigator,
   HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node,
+  HTMLFieldSetElement: dom.HTMLFieldSetElement, HTMLButtonElement: dom.HTMLButtonElement,
+  Event: dom.Event, HTMLInputElement: dom.HTMLInputElement, HTMLFormElement: dom.HTMLFormElement,
   SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot,
   MutationObserver: dom.MutationObserver, ResizeObserver: TestResizeObserver,
   getComputedStyle: dom.getComputedStyle.bind(dom), IS_REACT_ACT_ENVIRONMENT: true,
@@ -80,7 +82,7 @@ it('renders the activity calendar on the fixed window instead of the selected ra
   const visualMap = options.find(option => option.calendar)?.visualMap
   assert.equal(visualMap.type, 'piecewise')
   assert.deepEqual(visualMap.pieces[0], { value: 0, color: emptyColor, label: '0' })
-  assert.deepEqual(visualMap.pieces.map((piece: { color: string }) => piece.color), [emptyColor, '#c6e8ed', '#8dcbd6'])
+  assert.deepEqual(visualMap.pieces.map((piece: { color: string }) => piece.color), [emptyColor, '#d1dbee', '#afc1e5'])
   assert.ok(page.getByText(/最近一年 2025-09-13 — 2026-09-12/))
   assert.ok(page.getByText(/全部历史 · 用量最高的 10 项/))
   assert.ok(page.getByText('所选时间段内全部模型累计使用量'))

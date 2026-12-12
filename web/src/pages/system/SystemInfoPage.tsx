@@ -1,6 +1,8 @@
+import { CheckIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { MEMORY_ENABLED } from '../../app/features'
 import { Alert, Button, Card, Form, Input, InputNumber, Select, Space, Spin, Switch, Tooltip, Typography } from 'antd'
-import { ReloadOutlined, SaveOutlined, SyncOutlined } from '@ant-design/icons'
+import { ReloadOutlined, SyncOutlined } from '@ant-design/icons'
 import { ModelCascader } from '../../features/providers/ModelCascader'
 import { useModelLabels } from '../../features/providers/useModelLabels'
 import { useSystemInfo } from '../../features/system-info/useSystemInfo'
@@ -15,7 +17,7 @@ export function SystemInfoPage() {
   const instructionErrorText = ({ read_failed: '无法读取指令文件', source_unstable: '文件正在变化，等待稳定版本', source_missing: '指令文件暂时不存在', watch_failed: '无法监听指令目录' } as Record<string, string>)[instructionError ?? ''] ?? '加载失败'
   return <div className="mx-auto w-full max-w-[1180px] px-6 py-5 max-[620px]:px-3.5">
     <div className="mb-4 flex items-center justify-between gap-3">
-      <h2 className="m-0 text-[22px] font-medium text-k-text">系统配置</h2>
+      <h2 className="m-0 lunar-page-title">系统配置</h2>
       <Button icon={<ReloadOutlined />} disabled={saving} loading={loading} onClick={reload}>重新加载</Button>
     </div>
     {error && <Alert type="error" title={error} showIcon className="mb-3" />}
@@ -62,7 +64,7 @@ export function SystemInfoPage() {
         <Form.Item className="mb-3!" label="附加系统提示词" name="system_prompt" tooltip="追加到基础提示词之后；留空则只使用基础提示词。">
           <Input.TextArea aria-label="附加系统提示词" rows={4} maxLength={20000} showCount />
         </Form.Item>
-        <Space><Tooltip title="配置保存无需重启；全局指令完成后台加载后，从下一轮对话生效。"><Button htmlType="submit" type="primary" icon={<SaveOutlined />} loading={saving}>保存配置</Button></Tooltip></Space>
+        <Space><Tooltip title="配置保存无需重启；全局指令完成后台加载后，从下一轮对话生效。"><GlassPrimaryButton type="submit" icon={<CheckIcon aria-hidden />} loading={saving} disabled={!!error}>保存配置</GlassPrimaryButton></Tooltip></Space>
       </Form>
     </Card>}
   </div>

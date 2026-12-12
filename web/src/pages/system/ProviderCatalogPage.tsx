@@ -1,9 +1,10 @@
+import { ArrowClockwiseIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { useEffect, useState } from 'react'
 import {
   LinkOutlined,
   ReloadOutlined,
   SearchOutlined,
-  SyncOutlined,
 } from '@ant-design/icons'
 import {
   Alert,
@@ -84,14 +85,14 @@ export function ProviderCatalogPage() {
     <div className="mx-auto w-full max-w-[1480px] px-6 py-5 max-[620px]:px-3.5">
       <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
         <div>
-          <h2 className="m-0 text-[22px] font-medium text-k-text">提供商目录</h2>
+          <h2 className="m-0 lunar-page-title">提供商目录</h2>
           <p className="mt-1 mb-0 text-sm text-k-text-muted">
             来自 models.dev 的提供商目录（api.json），按名称 A→Z 排列；新增提供商请在「提供商与模型」中搜索添加
           </p>
         </div>
         <Space wrap>
           <Button icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(value => value + 1)}>重新加载</Button>
-          <Button icon={<SyncOutlined />} loading={syncing} onClick={syncNow}>立即同步</Button>
+          <GlassPrimaryButton icon={<ArrowClockwiseIcon aria-hidden />} loading={syncing} onClick={syncNow}>立即同步</GlassPrimaryButton>
         </Space>
       </div>
 
@@ -111,20 +112,20 @@ export function ProviderCatalogPage() {
       <div className="overflow-hidden rounded-xl border border-k-border bg-k-surface">
         <Spin spinning={loading}>
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[860px] table-fixed border-collapse text-[13px]">
-              <thead>
-                <tr>
-                  <th className={`${headCellClass} w-[290px]`}>提供商</th>
-                  <th className={`${headCellClass} w-[80px]`}>模型</th>
-                  <th className={`${headCellClass} w-[240px]`}>包</th>
-                  <th className={headCellClass}>API</th>
-                  <th className={`${headCellClass} w-[80px] text-center`}>文档</th>
+            <table role="table" className="settings-table w-full min-w-[860px] table-fixed border-collapse text-[13px]">
+              <thead role="rowgroup">
+                <tr role="row">
+                  <th scope="col" role="columnheader" className={`${headCellClass} w-[290px]`}>提供商</th>
+                  <th scope="col" role="columnheader" className={`${headCellClass} w-[80px]`}>模型</th>
+                  <th scope="col" role="columnheader" className={`${headCellClass} w-[240px]`}>包</th>
+                  <th scope="col" role="columnheader" className={headCellClass}>API</th>
+                  <th scope="col" role="columnheader" className={`${headCellClass} w-[80px] text-center`}>文档</th>
                 </tr>
               </thead>
-              <tbody className="[&>tr:last-child>td]:border-b-0">
+              <tbody role="rowgroup" className="[&>tr:last-child>td]:border-b-0">
                 {data.items.map(item => (
-                  <tr className="transition-colors hover:bg-k-selected/40" key={item.id}>
-                    <td className={bodyCellClass}>
+                  <tr role="row" className="transition-colors hover:bg-k-selected/40" key={item.id}>
+                    <td role="cell" data-cell-label="提供商" className={bodyCellClass}>
                       <div className="flex items-center gap-2.5">
                         <span aria-hidden="true" className="grid h-7 w-7 shrink-0 place-items-center rounded-md border border-k-border-soft bg-k-selected font-mono text-[12px] font-semibold uppercase text-k-primary">
                           {providerInitial(item.name)}
@@ -135,13 +136,13 @@ export function ProviderCatalogPage() {
                         </span>
                       </div>
                     </td>
-                    <td className={bodyCellClass}>
+                    <td role="cell" data-cell-label="模型" className={bodyCellClass}>
                       <span className="font-mono text-[12px] text-k-text-muted">{item.model_count.toLocaleString()}</span>
                     </td>
-                    <td className={bodyCellClass}>
+                    <td role="cell" data-cell-label="包" className={bodyCellClass}>
                       <span className="block truncate font-mono text-[12px] text-k-text-muted" title={item.npm}>{item.npm || '—'}</span>
                     </td>
-                    <td className={bodyCellClass}>
+                    <td role="cell" data-cell-label="API" className={bodyCellClass}>
                       <Typography.Text
                         className="block! font-mono text-[12px]!"
                         copyable={{ text: item.api }}
@@ -151,7 +152,7 @@ export function ProviderCatalogPage() {
                         {item.api}
                       </Typography.Text>
                     </td>
-                    <td className={`${bodyCellClass} text-center`}>
+                    <td role="cell" data-cell-label="文档" className={`${bodyCellClass} text-center`}>
                       {item.doc ? (
                         <Tooltip title={item.doc}>
                           <Button

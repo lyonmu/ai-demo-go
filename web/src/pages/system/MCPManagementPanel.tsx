@@ -1,6 +1,9 @@
+import { SettingsTable } from '../../components/SettingsTable'
+import { PlusIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { useEffect, useState } from 'react'
-import { Alert, App, Button, Card, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Space, Switch, Table, Tag, Tooltip, Typography } from 'antd'
-import { PlusOutlined, QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons'
+import { Alert, App, Button, Card, Drawer, Empty, Form, Input, InputNumber, Modal, Popconfirm, Select, Skeleton, Space, Switch, Tag, Tooltip, Typography } from 'antd'
+import { QuestionCircleOutlined, ReloadOutlined } from '@ant-design/icons'
 import { fetchMCPServer, fetchMCPToolDetails } from '../../features/mcp/api'
 import { MCPJSONEditor } from '../../features/mcp/MCPJSONEditor'
 import { parseArgs, parseStringMap, toMCPConfig, toMCPForm } from '../../features/mcp/form'
@@ -85,13 +88,13 @@ export function MCPManagementPanel() {
 
   return <div className="mx-auto w-full max-w-[1480px] px-6 pt-4 pb-8 max-[620px]:px-3.5">
     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-      <div><h2 className="m-0 text-[22px] font-medium text-k-text">MCP 管理</h2><Typography.Text type="secondary">连接外部工具服务，动态启停，无需重启应用。</Typography.Text></div>
-      <Space><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>刷新</Button><Button type="primary" icon={<PlusOutlined />} disabled={!!busy || saving} onClick={() => { setEditing(undefined); form.resetFields(); form.setFieldsValue(toMCPForm()); setOpen(true) }}>新增 MCP</Button></Space>
+      <div><h2 className="m-0 lunar-page-title">MCP 管理</h2></div>
+      <Space><Button icon={<ReloadOutlined />} onClick={reload} loading={loading}>刷新</Button><GlassPrimaryButton icon={<PlusIcon aria-hidden />} disabled={!!busy || saving} onClick={() => { setEditing(undefined); form.resetFields(); form.setFieldsValue(toMCPForm()); setOpen(true) }}>新增 MCP</GlassPrimaryButton></Space>
     </div>
-    <Card>
+    <Card styles={{ body: { padding: 16 } }}>
       <Input.Search aria-label="搜索 MCP 名称" placeholder="搜索 MCP 名称" allowClear className="mb-3 max-w-[360px]" onSearch={name => setQuery({ ...query, name: name.trim(), page: 1 })} />
       {error && <Alert type="error" title={error} showIcon className="mb-3" />}
-      <Table<MCPServer> rowKey="id" dataSource={data.items} loading={loading} scroll={{ x: 900 }}
+      <SettingsTable<MCPServer> labels={{ 4: '启用' }} rowKey="id" dataSource={data.items} loading={loading} scroll={{ x: 900 }}
         pagination={{ current: query.page, pageSize: query.pageSize, total: data.total, showSizeChanger: true, onChange: (page, pageSize) => setQuery({ ...query, page, pageSize }) }}
         columns={[
           { title: '名称', dataIndex: 'name', width: 180, render: (name, server) => <Button type="link" className="px-0!" onClick={() => setDetails(server)}>{name}</Button> },

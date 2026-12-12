@@ -1,3 +1,6 @@
+import { SettingsTable } from '../../components/SettingsTable'
+import { PlusIcon } from '@phosphor-icons/react'
+import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { useEffect, useMemo, useState } from 'react'
 import {
   ApiOutlined,
@@ -25,7 +28,6 @@ import {
   Popconfirm,
   Select,
   Space,
-  Table,
   Tag,
   Tooltip,
   Typography,
@@ -567,14 +569,13 @@ export function ProviderManagementPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1480px] px-6 pt-5 pb-8 max-[900px]:px-5 max-[620px]:px-3.5 max-[620px]:pt-5">
-      <div className="mb-4 flex items-end justify-between gap-6 max-[620px]:items-start">
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <span className="mb-1.5 block text-[12px] font-medium tracking-[1px] text-k-text-subtle">SYSTEM / AI CONFIGURATION</span>
-          <h2 className="m-0 text-[22px] font-medium tracking-[-0.25px] text-k-text">AI 提供商管理</h2>
+          <h2 className="m-0 lunar-page-title">提供商与模型</h2>
         </div>
         <Space>
           <Button icon={<ReloadOutlined />} loading={loading} onClick={reload}>刷新</Button>
-          <Button icon={<PlusOutlined />} onClick={showCreateProvider} type="primary">新增提供商</Button>
+          <GlassPrimaryButton icon={<PlusIcon aria-hidden />} onClick={showCreateProvider}>新增提供商</GlassPrimaryButton>
         </Space>
       </div>
 
@@ -598,7 +599,7 @@ export function ProviderManagementPage() {
                 filterForm.resetFields()
                 setQuery({ ...DEFAULT_PROVIDER_QUERY })
               }}>重置</Button>
-              <Button htmlType="submit" icon={<SearchOutlined />} type="primary">查询</Button>
+              <Button htmlType="submit" icon={<SearchOutlined />}>查询</Button>
             </Space>
           </div>
         </Form>
@@ -613,7 +614,7 @@ export function ProviderManagementPage() {
             <p className="mt-1 mb-0 text-[12px] text-k-text-subtle">共 {data.total.toLocaleString()} 个提供商</p>
           </div>
         </div>
-        <Table<AIProvider>
+        <SettingsTable<AIProvider>
           columns={providerColumns}
           dataSource={data.items}
           loading={loading}
@@ -702,7 +703,7 @@ export function ProviderManagementPage() {
         size="large"
         title={<span className="inline-flex items-center gap-2"><RobotOutlined />{selectedProvider?.provider_name} · 模型管理</span>}
       >
-        <Table<AIModel>
+        <SettingsTable<AIModel>
           columns={modelColumns}
           dataSource={selectedProvider?.models ?? []}
           locale={{ emptyText: <Empty description="暂无模型，请先新增" image={Empty.PRESENTED_IMAGE_SIMPLE} /> }}

@@ -32,8 +32,8 @@ export const lunarTypography = {
 }
 
 export const lunarChartColors = {
-  light: { activity: ['#c6e8ed', '#8dcbd6', '#499bac', '#176f80'], reasoning: '#887899', cached: '#778696' },
-  dark: { activity: ['#234650', '#326d7a', '#479dae', '#68d5e8'], reasoning: '#b7a1d5', cached: '#8399b0' },
+  light: { activity: ['#d1dbee', '#afc1e5', '#8199ca', '#425f9d'], reasoning: '#887899', cached: '#5c969e' },
+  dark: { activity: ['#303e59', '#445c83', '#6580b0', '#adc4ec'], reasoning: '#b7a1d5', cached: '#7ab2b5' },
 }
 
 export function applyLunarPalette(mode: keyof typeof lunarPalettes, root: HTMLElement) {

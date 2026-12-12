@@ -8,7 +8,10 @@ import { compositionLabelWidth } from '../../features/usage/composition'
 import { UsageChart } from '../../features/usage/UsageChart'
 import { usageDateRange } from '../../features/usage/range'
 import { lunarChartColors, lunarPalettes } from '../../app/lunar'
+import { GlassTabs } from '../../components/liquid-glass/glass-tabs'
 import './token-usage.css'
+
+const dimensions = [{ label: '按模型', value: 'model' }, { label: '按厂商', value: 'provider' }] as const
 
 const compact = (value: number) => new Intl.NumberFormat('zh-CN', { notation: 'compact', maximumFractionDigits: 1 }).format(value)
 
@@ -20,7 +23,7 @@ export function TokenUsagePage() {
   const [data, setData] = useState<TokenUsage>()
   const [range, setRange] = useState<[string, string]>()
   const [mode, setMode] = useState<ActivityMode>('daily')
-  const [dimension, setDimension] = useState('model')
+  const [dimension, setDimension] = useState<'model' | 'provider'>('model')
   const [compositionWidth, setCompositionWidth] = useState(0)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -94,7 +97,7 @@ export function TokenUsagePage() {
     ['日峰值会话次数', data.peak_conversations, data.peak_conversations_date || '暂无活动'],
   ] as const : []
   return <div className="token-usage-page">
-    <header className="token-usage-header"><div><h1>Token 使用分析</h1><p>模型调用、会话与 Token 消耗概览</p></div>
+    <header className="token-usage-header"><div><h1 className="lunar-page-title">Token 使用分析</h1></div>
       <DatePicker.RangePicker aria-label="用量分析日期范围" value={range ? [dayjs(range[0]), dayjs(range[1])] : data ? [dayjs(data.start), dayjs(data.end)] : null} allowClear disabledDate={(date, info) => !!info.from && Math.abs(date.startOf('day').diff(info.from.startOf('day'), 'day')) > 365} onChange={dates => setRange(dates?.[0] && dates[1] ? [dates[0].format('YYYY-MM-DD'), dates[1].format('YYYY-MM-DD')] : undefined)} />
     </header>
     {error && <Alert type="error" showIcon title={error} action={<Button onClick={() => setRevision(value => value + 1)}>重试</Button>} />}
@@ -105,7 +108,7 @@ export function TokenUsagePage() {
       <Card title={<div>Token 活动 <small>UTC · 最近一年 {data.activity_start} — {data.activity_end}</small></div>} extra={<Segmented value={mode} options={[{ label: '每日', value: 'daily' }, { label: '每周', value: 'weekly' }, { label: '每月', value: 'monthly' }]} onChange={value => setMode(value as ActivityMode)} />}>
         <div className="token-usage-chart-scroll"><div className="token-usage-activity"><UsageChart option={activity} height={240} label="Token 活动热力图" /></div></div>
       </Card>
-      <Card title={<div>Token 构成 <small>全部历史 · 用量最高的 10 项</small></div>} extra={<Segmented value={dimension} options={[{ label: '按模型', value: 'model' }, { label: '按厂商', value: 'provider' }]} onChange={setDimension} />}>
+      <Card title={<div>Token 构成 <small>全部历史 · 用量最高的 10 项</small></div>} extra={<GlassTabs aria-label="Token 构成维度" size="sm" value={dimension} options={dimensions} onValueChange={setDimension} highlightClassName="bg-k-glass-segment" />}>
         {compositionRows.length ? <div className="token-usage-chart-scroll"><div className="token-usage-composition" ref={measureComposition}><UsageChart option={composition} height={360} label="Token 构成堆叠柱状图" /></div></div> : <Empty description="暂无用量记录" />}
         <p className="token-usage-note">输入与缓存读取分开统计。输出不含思考。四项合计为总用量。统计已记录的聊天、上下文摘要、标题、模型测试及历史记忆调用用量；失败或取消调用已知的消费也计入。删除会话不会抹除消费。历史标题等未保存的用量无法补算。</p>
       </Card>

@@ -44,8 +44,7 @@ export function AIConfigurationPage() {
       }
     >
       <Tabs
-        className="w-full"
-        tabBarStyle={{ padding: "8px 24px 0", marginBottom: 0 }}
+        className="ai-configuration mx-auto w-full max-w-[1180px]"
         destroyOnHidden
         items={[
           {
