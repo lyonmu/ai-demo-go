@@ -159,7 +159,7 @@ it('keeps the sidebar switch above both search fields and separates their filter
   const view = render(<App><ChatPage /></App>)
   const header = view.container.querySelector('.chat-sidebar-head')!
   const checkSearch = (label: string) => {
-    const field = view.getByRole<HTMLInputElement>('textbox', { name: label })
+    const field = view.getByRole('textbox', { name: label }) as HTMLInputElement
     assert.ok(header.nextElementSibling?.contains(field))
     assert.equal(field.value, '')
     return field
