@@ -150,6 +150,23 @@ it('groups navigation with refresh and keeps it accessible after collapsing the 
   await waitFor(() => assert.equal(commands.getByLabelText('刷新列表').hasAttribute('disabled'), false))
 })
 
+it('keeps the sidebar switch above both search fields and separates their filters', async () => {
+  mockSavedConversations([])
+  const view = render(<App><ChatPage /></App>)
+  const header = view.container.querySelector('.chat-sidebar-head')!
+  const checkSearch = (label: string) => {
+    const field = view.getByRole<HTMLInputElement>('textbox', { name: label })
+    assert.ok(header.nextElementSibling?.contains(field))
+    assert.equal(field.value, '')
+    return field
+  }
+  fireEvent.change(checkSearch('搜索对话标题前缀'), { target: { value: '标题' } })
+  fireEvent.click(view.getByRole('radio', { name: '项目' }))
+  fireEvent.change(checkSearch('搜索项目'), { target: { value: '示例' } })
+  fireEvent.click(view.getByRole('radio', { name: '对话' }))
+  checkSearch('搜索对话标题前缀')
+})
+
 it('refreshes the visible project list from the toolbar and explains the disabled composer', async () => {
   const project = { id: 'p1', name: '示例项目', path: '/root/demo', description: '', created_at: '' }
   const projectRequests: string[] = []

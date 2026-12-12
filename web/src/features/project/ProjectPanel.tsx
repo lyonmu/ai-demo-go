@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import { Alert, App, Button, Input, Modal, Space, Spin } from 'antd'
-import { FolderOutlined, PlusOutlined } from '@ant-design/icons'
+import { FolderOutlined } from '@ant-design/icons'
+import { ArrowClockwiseIcon, PlusIcon } from '@phosphor-icons/react'
+import { SidebarSearch } from '../chat/components/SidebarSearch'
 import type { Project, ProjectInput } from './types'
 import type { ConversationTarget } from '../chat/types'
 import { VirtualList } from '../chat/components/VirtualList'
@@ -72,14 +74,17 @@ export function ProjectPanel({ selected, disabled, onSelect, activeId, onConvers
   // Keep a directly selected project reachable even when it is outside the loaded page.
   const visibleItems = reveal && selected && selected.id === reveal.projectId && !items.some(item => item.id === selected.id) ? [selected, ...items] : items
   return <>
+    <SidebarSearch scope="项目" value={keyword} onChange={setKeyword} />
     <div className="project-panel project-panel-list">
         <div className="project-panel-head">
-          <Space><Button icon={<PlusOutlined />} disabled={disabled || saving} onClick={() => void edit()}>新建项目</Button><Button onClick={() => refresh()}>刷新</Button></Space>
-          <Input aria-label="搜索项目" placeholder="搜索项目（名称前缀）" value={keyword} maxLength={200} allowClear onChange={event => setKeyword(event.target.value)} />
+          <div className="project-panel-actions">
+            <Button type="text" icon={<PlusIcon aria-hidden />} disabled={disabled || saving} onClick={() => void edit()}>新建项目</Button>
+            <Button type="text" aria-label="刷新" title="刷新" icon={<ArrowClockwiseIcon aria-hidden />} onClick={refresh} />
+          </div>
           {error && <Alert type="error" title={error} action={<Button onClick={() => refresh()}>重试</Button>} />}
         </div>
-        {loading && !visibleItems.length && <Spin />}
-        {!loading && !error && !visibleItems.length && <p>暂无项目</p>}
+        {loading && !visibleItems.length && <div className="chat-center"><Spin size="small" /></div>}
+        {!loading && !error && !visibleItems.length && <p className="chat-center chat-muted">暂无项目</p>}
         {visibleItems.length > 0 && <VirtualList className="project-list" items={visibleItems} itemKey={project => project.id} estimate={44} onEnd={loadMore} reveal={reveal && selected && selected.id === reveal.projectId ? { key: selected.id, request: reveal } : undefined} renderItem={project => <ProjectGroup key={project.id} project={project} expanded={expanded.has(project.id)} onToggle={() => toggle(project.id)} activeId={activeId} selected={selected?.id === project.id} disabled={disabled || saving || loading} reveal={reveal?.projectId === project.id ? reveal : undefined} localTarget={localTarget?.projectId === project.id ? localTarget : undefined} version={revision + refreshVersion} onSelectedConversations={onSelectedConversations} onConversationRemove={onConversationRemove} streamingConversationIds={streamingConversationIds} onSelect={() => select(project)} onConversationSelect={id => onConversationSelect?.(project, id)} onEdit={() => void edit(project)} onDelete={() => remove(project)} />} />}
         {loadingMore && <div className="project-list-more"><Spin size="small" /></div>}
     </div>

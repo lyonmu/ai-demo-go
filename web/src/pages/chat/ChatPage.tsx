@@ -4,6 +4,7 @@ import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Spin, Tool
 import { useConversations } from '../../features/chat/useConversations'
 import { useConversationActions } from '../../features/chat/useConversationActions'
 import { useWorkspaceChat } from '../../features/chat/chatContext'
+import { SidebarSearch } from '../../features/chat/components/SidebarSearch'
 import { VirtualList } from '../../features/chat/components/VirtualList'
 import { ConversationRowMenu } from '../../features/chat/components/ConversationRowMenu'
 import { MessageList } from '../../features/chat/components/MessageList'
@@ -12,7 +13,7 @@ import { Composer } from '../../features/chat/components/Composer'
 import { ApprovalCard } from '../../features/chat/components/ApprovalCard'
 import { GlassTabs } from '../../components/liquid-glass/glass-tabs'
 import { CommandBar } from '../../components/layout/CommandBar'
-import { ArrowClockwiseIcon, CaretRightIcon, ChatCircleDotsIcon, CodeIcon, DotsThreeIcon, FolderIcon, ListIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, PuzzlePieceIcon, SidebarSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { ArrowClockwiseIcon, CaretRightIcon, ChatCircleDotsIcon, CodeIcon, DotsThreeIcon, FolderIcon, ListIcon, PencilSimpleIcon, PlusIcon, PuzzlePieceIcon, SidebarSimpleIcon, TrashIcon } from '@phosphor-icons/react'
 import { ProjectPanel } from '../../features/project/ProjectPanel'
 import type { Project } from '../../features/project/api'
 import { fetchProject } from '../../features/project/api'
@@ -117,16 +118,19 @@ export function ChatPage() {
   }
   const showConversations = view === '对话' || !!project || !!chat.projectId || !!chat.turns.length
   const activeProjectId = chat.conversation ? chat.conversation.project_id : chat.projectId ?? (view === '项目' ? project?.id : undefined)
-  const sidebar = <div className="chat-sidebar-inner">
-    <div className="chat-sidebar-head"><div className="chat-sidebar-title"><h2>对话管理</h2><Button size="small" icon={<PlusIcon aria-hidden />} disabled={saving || !showConversations} onClick={() => select('')}>新建对话</Button></div>
-      {view === '对话' && <Input aria-label="搜索对话标题前缀" placeholder="搜索对话（标题前缀）" prefix={<MagnifyingGlassIcon aria-hidden />} value={sessions.keyword} onChange={event => sessions.search(event.target.value)} allowClear maxLength={200} />}
+  const newChat = <Button size="small" icon={<PlusIcon aria-hidden />} disabled={saving || !showConversations} onClick={() => select('')}>新建对话</Button>
+  const sidebar = (mobile: boolean) => <div className="chat-sidebar-inner">
+    <div className="chat-sidebar-head">
+      {!mobile && <div className="chat-sidebar-title"><h2>对话管理</h2>{newChat}</div>}
       <fieldset className="chat-view-switch" disabled={saving}>
         <GlassTabs aria-label="对话或项目" size="sm" value={view} options={workspaceViews} highlightClassName="bg-k-glass-segment"
           onValueChange={value => { if (!saving) { setView(value); chooseProject(undefined) } }} />
       </fieldset>
     </div>
     {view === '项目' && <ProjectPanel selected={project} disabled={saving} onSelect={chooseProject} activeId={chat.id || chat.sessionKey} reveal={target} localTarget={visibleTarget} refreshVersion={projectVersion} listRefreshRequest={projectListRefresh} onSelectedConversations={trackProjectConversations} onConversationRemove={removeFromList} streamingConversationIds={streamingConversationIds} onConversationSelect={(value, id) => { setProject(value); select(id) }} />}
-    {view === '对话' && <><div className="chat-session-status">
+    {view === '对话' && <>
+    <SidebarSearch scope="对话" value={sessions.keyword} onChange={sessions.search} />
+    <div className="chat-session-status">
       {sessions.error && <Alert type="error" title={sessions.error} action={<Button size="small" onClick={sessions.refresh}>重试</Button>} />}
       {sessions.titleError && <Alert type="warning" title={sessions.titleError} action={<Button size="small" onClick={sessions.refresh}>重新加载</Button>} />}
       {sessions.loading && !sessions.items.length && <div className="chat-center"><Spin size="small" /></div>}
@@ -150,8 +154,8 @@ export function ChatPage() {
         icon={<ListIcon aria-hidden />} onClick={() => setShowSidebar(true)} />
     </CommandBar>
     <div className="chat-workspace">
-    {!sidebarCollapsed && <aside className="chat-sidebar">{sidebar}</aside>}
-    <Drawer title="对话管理" placement="left" open={showSidebar} onClose={() => setShowSidebar(false)} styles={{ body: { padding: 0 } }}>{sidebar}</Drawer>
+    {!sidebarCollapsed && <aside className="chat-sidebar">{sidebar(false)}</aside>}
+    <Drawer title="对话管理" extra={newChat} placement="left" open={showSidebar} onClose={() => setShowSidebar(false)} styles={{ body: { padding: 0 } }}>{sidebar(true)}</Drawer>
     <section className="chat-main">
       <header className="chat-header"><div className="chat-header-title">{project && <span className="chat-project-crumb"><FolderIcon aria-hidden /><span title={project.name}>{project.name}</span><CaretRightIcon aria-hidden /></span>}<h1>{chat.conversation?.title || '新对话'}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
         <div className="chat-header-actions">
