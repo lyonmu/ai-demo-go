@@ -86,10 +86,9 @@ func TestSkillManagementRoutes(t *testing.T) {
 	}
 	var item dtoskill.Item
 	call(http.MethodPost, "", `{"operation":"create","source":"user","name":"test-skill","description":"A test","body":"Instructions"}`, "", &item)
-	if item.ID == "" || item.Enabled {
+	if item.ID == "" || !item.Enabled || item.Status != "active" {
 		t.Fatalf("created=%+v", item)
 	}
-	call(http.MethodPut, "/"+item.ID+"/state", `{"enabled":true}`, "", &item)
 	var effective dtoskill.EffectiveResp
 	call(http.MethodGet, "/effective", "", "", &effective)
 	if len(effective.Items) != 1 || effective.Items[0].ID != item.ID {
@@ -100,6 +99,14 @@ func TestSkillManagementRoutes(t *testing.T) {
 	call(http.MethodGet, "/"+item.ID, "", "", &preview)
 	if preview.Enabled || !strings.Contains(preview.Document, "Instructions") {
 		t.Fatalf("preview=%+v", preview)
+	}
+	call(http.MethodGet, "/effective", "", "", &effective)
+	if len(effective.Items) != 0 {
+		t.Fatalf("disabled skill still effective: %+v", effective)
+	}
+	call(http.MethodPut, "/"+item.ID+"/state", `{"enabled":true}`, "", &item)
+	if !item.Enabled || item.Status != "active" {
+		t.Fatalf("re-enabled=%+v", item)
 	}
 	var deleted dtoskill.DeleteResp
 	call(http.MethodDelete, "/"+item.ID, "", preview.Revision, &deleted)
