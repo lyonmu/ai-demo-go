@@ -13,9 +13,9 @@ import { ProjectGroup } from './ProjectGroup'
 const empty: ProjectInput = { name: '', path: '', description: '' }
 const errorText = (error: unknown) => error instanceof Error ? error.message : '项目操作失败'
 
-export function ProjectPanel({ selected, disabled, onSelect, activeId, onConversationSelect, refreshVersion = 0, reveal, localTarget, onSelectedConversations, onConversationRemove, streamingConversationIds }: { selected?: Project; disabled: boolean; onSelect: (project?: Project) => void; activeId?: string; onConversationSelect?: (project: Project, id: string) => void; refreshVersion?: number; reveal?: ConversationTarget; localTarget?: ConversationTarget; onSelectedConversations?: (projectId: string, items: readonly ConversationTarget[]) => void; onConversationRemove?: (id: string, items: readonly ConversationTarget[]) => void; streamingConversationIds?: ReadonlySet<string> }) {
+export function ProjectPanel({ selected, disabled, onSelect, activeId, onConversationSelect, refreshVersion = 0, listRefreshRequest = 0, reveal, localTarget, onSelectedConversations, onConversationRemove, streamingConversationIds }: { selected?: Project; disabled: boolean; onSelect: (project?: Project) => void; activeId?: string; onConversationSelect?: (project: Project, id: string) => void; refreshVersion?: number; listRefreshRequest?: number; reveal?: ConversationTarget; localTarget?: ConversationTarget; onSelectedConversations?: (projectId: string, items: readonly ConversationTarget[]) => void; onConversationRemove?: (id: string, items: readonly ConversationTarget[]) => void; streamingConversationIds?: ReadonlySet<string> }) {
   const { message, modal } = App.useApp()
-  const { keyword, setKeyword, items, revision, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save: saveRecord, remove: removeRecord, cancelOperation } = useProjects()
+  const { keyword, setKeyword, items, revision, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save: saveRecord, remove: removeRecord, cancelOperation } = useProjects(listRefreshRequest)
   const { directories, browsing, directoryError, browse: browseDirectories, cancel: cancelBrowse } = useProjectDirectories()
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(() => new Set())
   const [editing, setEditing] = useState<string | null>(null)

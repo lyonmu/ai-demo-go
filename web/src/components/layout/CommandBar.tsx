@@ -4,10 +4,11 @@ import { KaguyaAvatar } from '../KaguyaAvatar'
 import { GlassButtonGroup, GlassButtonGroupItem, GlassButtonGroupSeparator } from '../liquid-glass/glass-button-group'
 import { CommandBarContext } from './commandBarContext'
 
-export function CommandBar({ children, onRefresh, loading }: {
+export function CommandBar({ children, onRefresh, loading, refreshLabel = '刷新列表' }: {
   children?: ReactNode
   onRefresh?: () => void
   loading?: boolean
+  refreshLabel?: string
 }) {
   const navigation = useContext(CommandBarContext)
   const brand = <><KaguyaAvatar /><strong>Kaguya</strong></>
@@ -29,7 +30,7 @@ export function CommandBar({ children, onRefresh, loading }: {
           {navigation.isDark ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
         </GlassButtonGroupItem>
       </>}
-      {onRefresh && <GlassButtonGroupItem aria-label="刷新列表" title="刷新列表" disabled={loading} aria-busy={loading} onClick={onRefresh}>
+      {onRefresh && <GlassButtonGroupItem aria-label={refreshLabel} title={refreshLabel} disabled={loading} aria-busy={loading} onClick={onRefresh}>
         <ArrowClockwiseIcon aria-hidden className={loading ? 'motion-safe:animate-spin' : undefined} />
       </GlassButtonGroupItem>}
       {navigation && <GlassButtonGroupItem aria-label={collapseLabel} title={collapseLabel} aria-expanded={!navigation.collapsed} onClick={navigation.toggleCollapsed}>

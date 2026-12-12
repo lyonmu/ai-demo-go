@@ -36,6 +36,7 @@ export function ChatPage() {
   }, [])
   const sessions = useConversations(view === '项目' ? project?.id : undefined)
   const [projectVersion, setProjectVersion] = useState(0)
+  const [projectListRefresh, setProjectListRefresh] = useState(0)
   const refreshProjects = () => setProjectVersion(value => value + 1)
   const chat = useWorkspaceChat(async () => { await sessions.refreshQuietly(); refreshProjects() }, title => { sessions.updateTitle(title); refreshProjects() })
   const { draft, references, modelId, setModelId } = chat
@@ -124,7 +125,7 @@ export function ChatPage() {
           onValueChange={value => { if (!saving) { setView(value); chooseProject(undefined) } }} />
       </fieldset>
     </div>
-    {view === '项目' && <ProjectPanel selected={project} disabled={saving} onSelect={chooseProject} activeId={chat.id || chat.sessionKey} reveal={target} localTarget={visibleTarget} refreshVersion={projectVersion} onSelectedConversations={trackProjectConversations} onConversationRemove={removeFromList} streamingConversationIds={streamingConversationIds} onConversationSelect={(value, id) => { setProject(value); select(id) }} />}
+    {view === '项目' && <ProjectPanel selected={project} disabled={saving} onSelect={chooseProject} activeId={chat.id || chat.sessionKey} reveal={target} localTarget={visibleTarget} refreshVersion={projectVersion} listRefreshRequest={projectListRefresh} onSelectedConversations={trackProjectConversations} onConversationRemove={removeFromList} streamingConversationIds={streamingConversationIds} onConversationSelect={(value, id) => { setProject(value); select(id) }} />}
     {view === '对话' && <><div className="chat-session-status">
       {sessions.error && <Alert type="error" title={sessions.error} action={<Button size="small" onClick={sessions.refresh}>重试</Button>} />}
       {sessions.titleError && <Alert type="warning" title={sessions.titleError} action={<Button size="small" onClick={sessions.refresh}>重新加载</Button>} />}
@@ -141,7 +142,8 @@ export function ChatPage() {
     </div>)}</div>}
   </div>
   return <div className="chat-page">
-    <CommandBar onRefresh={sessions.refresh} loading={sessions.loading}>
+    <CommandBar onRefresh={view === '项目' ? () => setProjectListRefresh(count => count + 1) : sessions.refresh}
+      loading={view === '对话' && sessions.loading} refreshLabel={view === '项目' ? '刷新项目列表' : undefined}>
       <Button className="command-desktop-toggle" type="text" aria-label={sidebarCollapsed ? '展开会话列表' : '收起会话列表'} aria-expanded={!sidebarCollapsed}
         icon={<SidebarSimpleIcon aria-hidden />} onClick={() => setSidebarCollapsed(value => !value)} />
       <Button className="command-mobile-toggle" type="text" aria-label="打开会话列表" aria-expanded={showSidebar}
@@ -188,7 +190,7 @@ export function ChatPage() {
         {pendingApprovals.map(approval => <ApprovalCard key={approval.approval_id} approval={approval} onDecide={chat.decideApproval} />)}
       </div>}
       <Composer projectId={chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === "项目" ? project?.id : undefined)} conversationId={chat.conversation?.id} turnCount={chat.conversation?.turn_count} modelId={modelId} onModelChange={setModelId} value={draft} onChange={setDraft} references={references} onReferencesChange={setReferences} skillSelections={chat.skillSelections} skillSelectionRejected={chat.skillSelectionRejected}
-        onSkillSelectionsChange={items => chat.setSkillSelections(items, activeProjectId ?? undefined)} permissionMode={chat.permissionMode} onPermissionChange={changePermission} streaming={chat.streaming} disabled={!showConversations || chat.loading || saving || (!!chat.id && !chat.conversation && !chat.turns.length)} />
+        placeholder={showConversations ? undefined : '选择一个项目以开始对话'} onSkillSelectionsChange={items => chat.setSkillSelections(items, activeProjectId ?? undefined)} permissionMode={chat.permissionMode} onPermissionChange={changePermission} streaming={chat.streaming} disabled={!showConversations || chat.loading || saving || (!!chat.id && !chat.conversation && !chat.turns.length)} />
       </AssistantThread>
     </section>
     </div>

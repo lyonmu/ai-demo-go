@@ -6,7 +6,7 @@ import type { Project, ProjectInput } from './types'
  * useProjects 管理项目列表：服务端分页、滚动加载、关键词去抖搜索与刷新。
  * 详情与写操作拥有独立请求；表单及 modal 局部状态仍由页面持有。
  */
-export function useProjects() {
+export function useProjects(refreshRequest = 0) {
   const [keyword, setKeyword] = useState('')
   const [items, setItems] = useState<Project[]>([])
   const [total, setTotal] = useState(0)
@@ -104,7 +104,7 @@ export function useProjects() {
   useEffect(() => {
     const timer = setTimeout(() => void load(1, false), 250)
     return () => { clearTimeout(timer); request.current?.abort() }
-  }, [load, version])
+  }, [load, version, refreshRequest])
 
   const refresh = () => setVersion(value => value + 1)
   const loadMore = () => {
@@ -120,5 +120,5 @@ export function useProjects() {
     setLoading(true)
   }, [])
 
-  return { keyword, setKeyword: search, items, hasMore: items.length < total, revision: version, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save, remove, cancelOperation }
+  return { keyword, setKeyword: search, items, hasMore: items.length < total, revision: version + refreshRequest, loading, loadingMore, error, refresh, loadMore, saving, loadDetail, save, remove, cancelOperation }
 }

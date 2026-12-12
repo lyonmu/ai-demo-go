@@ -16,6 +16,7 @@ interface Props {
   projectId?: string
   conversationId?: string
   turnCount?: number
+  placeholder?: string
   modelId: string
   onModelChange: (value: string) => void
   value: string
@@ -37,7 +38,7 @@ const permissionOptions = [
   { value: 'full_access', label: '完全访问', title: '所有工具直接执行，不逐一审批（兼容默认）' },
 ]
 
-export function Composer({ projectId, conversationId, turnCount, modelId, onModelChange, value, onChange, references, onReferencesChange, skillSelections = [], skillSelectionRejected = false, onSkillSelectionsChange, permissionMode, onPermissionChange, streaming, disabled }: Props) {
+export function Composer({ projectId, conversationId, turnCount, placeholder, modelId, onModelChange, value, onChange, references, onReferencesChange, skillSelections = [], skillSelectionRejected = false, onSkillSelectionsChange, permissionMode, onPermissionChange, streaming, disabled }: Props) {
   const runtime = useAui()
   useEffect(() => { runtime.composer.setText(value) }, [runtime, value])
   const input = useRef<HTMLTextAreaElement>(null)
@@ -101,7 +102,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
             aria-activedescendant={mention && choices ? selectedIndex === candidates.length ? 'mention-load-more' : `file-mention-${selectedIndex}` : undefined}
             aria-label="对话消息"
             className="chat-composer-input"
-            placeholder={projectId ? "描述任务，输入 @ 引用项目文件或目录…" : "输入问题，与 Kaguya 对话…"}
+            placeholder={placeholder ?? (projectId ? '描述任务，输入 @ 引用项目文件或目录…' : '输入问题，与 Kaguya 对话…')}
             value={value}
             onChange={event => {
               const nextValue = event.target.value

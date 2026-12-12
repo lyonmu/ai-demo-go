@@ -150,6 +150,33 @@ it('groups navigation with refresh and keeps it accessible after collapsing the 
   await waitFor(() => assert.equal(commands.getByLabelText('刷新列表').hasAttribute('disabled'), false))
 })
 
+it('refreshes the visible project list from the toolbar and explains the disabled composer', async () => {
+  const project = { id: 'p1', name: '示例项目', path: '/root/demo', description: '', created_at: '' }
+  const projectRequests: string[] = []
+  globalThis.fetch = (async url => {
+    const { pathname, searchParams } = new URL(String(url), 'http://localhost')
+    if (pathname.endsWith('/project/page')) {
+      const keyword = searchParams.get('keyword') ?? ''
+      projectRequests.push(keyword)
+      const items = [{ ...project, name: projectRequests.length > 2 ? '示例项目已更新' : project.name }]
+      return response({ items, total: items.length })
+    }
+    if (pathname.endsWith('/model/label') || pathname.endsWith('/approvals')) return response([])
+    return response({ items: [], total: 0 })
+  }) as typeof fetch
+  const view = render(<App><ChatPage /></App>)
+  fireEvent.click(view.getByRole('radio', { name: '项目' }))
+  assert.ok(view.getByPlaceholderText('选择一个项目以开始对话').hasAttribute('disabled'))
+  await view.findByText('示例项目')
+  const search = view.getByRole('textbox', { name: '搜索项目' })
+  fireEvent.change(search, { target: { value: '示例' } })
+  await view.findByText('示例项目')
+  fireEvent.click(view.getByRole('button', { name: '刷新项目列表' }))
+  fireEvent.click(await view.findByText('示例项目已更新'))
+  assert.deepEqual(projectRequests, ['', '示例', '示例'])
+  assert.equal(view.getByPlaceholderText('描述任务，输入 @ 引用项目文件或目录…').hasAttribute('disabled'), false)
+})
+
 it('opens the next saved conversation after deleting the current one and falls back at the end', async () => {
   const deleted = mockSavedConversations([
     { id: '101', title: '第一条' }, { id: '102', title: '第二条' }, { id: '103', title: '第三条' },
