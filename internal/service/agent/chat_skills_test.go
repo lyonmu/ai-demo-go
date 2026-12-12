@@ -30,8 +30,8 @@ func TestChatLoadsSkillsOnlyForCurrentTurn(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, err := svc.SetEnabled(ctx, "", item.ID, true); err != nil {
-		t.Fatal(err)
+	if !item.Enabled || item.Status != "active" {
+		t.Fatalf("new skill not available by default: %+v", item)
 	}
 	pkg := filepath.Join(os.Getenv("HOME"), ".kaguya/skills/review")
 	if err := os.WriteFile(filepath.Join(pkg, "note.md"), []byte(resource), 0600); err != nil {

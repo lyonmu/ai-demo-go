@@ -16,7 +16,7 @@ func (KaguyaSkillState) Fields() []ent.Field {
 		field.String("project_id").Default("").MaxLen(64).Immutable(),
 		field.String("workspace_key").Default("").MaxLen(64).Immutable(),
 		field.String("relative_dir").NotEmpty().Immutable(),
-		field.Bool("enabled").Default(false),
+		field.Bool("enabled").Default(true),
 	}
 }
 

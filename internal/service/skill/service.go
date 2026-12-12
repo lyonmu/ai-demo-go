@@ -71,22 +71,24 @@ func makeScope(projectID, path string) (skills.Scope, error) {
 }
 
 func loadStates(ctx context.Context, client *ent.Client, entries []skills.Entry) (map[string]bool, error) {
-	enabled := make(map[string]bool)
+	enabled := make(map[string]bool, len(entries))
 	if len(entries) == 0 {
 		return enabled, nil
 	}
 	ids := make([]string, len(entries))
 	for i, entry := range entries {
 		ids[i] = entry.ID
+		enabled[entry.ID] = !entry.Invalid
 	}
+	// 有效包默认可用。扫描只读取停用记录，不为新发现的目录写入状态。
 	rows, err := client.KaguyaSkillState.Query().
-		Where(kaguyaskillstate.IDIn(ids...), kaguyaskillstate.Enabled(true)).
+		Where(kaguyaskillstate.IDIn(ids...), kaguyaskillstate.Enabled(false)).
 		Select(kaguyaskillstate.FieldID).All(ctx)
 	if err != nil {
 		return nil, err
 	}
 	for _, row := range rows {
-		enabled[row.ID] = true
+		enabled[row.ID] = false
 	}
 	return enabled, nil
 }

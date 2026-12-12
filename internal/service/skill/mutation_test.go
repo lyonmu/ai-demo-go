@@ -32,7 +32,7 @@ func TestSkillManagedPackages(t *testing.T) {
 	write(filepath.Join(shared, skills.Manifest), "---\nname: check\ndescription: Check changes\n---\nCheck.\n")
 	write(filepath.Join(shared, "references", "notes.md"), "fixture")
 	list, err := svc.List(ctx, "")
-	if err != nil || len(list.Items) != 1 || list.Items[0].CanDelete {
+	if err != nil || len(list.Items) != 1 || list.Items[0].CanDelete || !list.Items[0].Enabled || list.Items[0].Status != "active" {
 		t.Fatalf("shared list=%+v err=%v", list, err)
 	}
 	original := list.Items[0]
@@ -57,7 +57,7 @@ func TestSkillManagedPackages(t *testing.T) {
 		t.Fatal(err)
 	}
 	created, err := svc.Create(ctx, req)
-	if err != nil || created.Enabled || created.Status != "disabled" {
+	if err != nil || !created.Enabled || created.Status != "active" || created.Fallback == nil || created.Fallback.ID != original.ID {
 		t.Fatalf("create=%+v err=%v", created, err)
 	}
 	file := filepath.Join(home, ".kaguya/skills/check/references/notes.md")
@@ -90,6 +90,10 @@ func TestSkillManagedPackages(t *testing.T) {
 	if err != nil || len(effective.Items) != 1 || effective.Items[0].ID != original.ID {
 		t.Fatalf("fallback=%+v err=%v", effective, err)
 	}
+	reinstalled, err := svc.Create(ctx, req)
+	if err != nil || reinstalled.ID != created.ID || !reinstalled.Enabled || reinstalled.Status != "active" {
+		t.Fatalf("reinstall=%+v err=%v", reinstalled, err)
+	}
 }
 
 func TestSkillProjectWorkspaceMove(t *testing.T) {
@@ -110,7 +114,7 @@ func TestSkillProjectWorkspaceMove(t *testing.T) {
 	}
 	svc := Service{}
 	item, err := svc.Create(ctx, dto.CreateReq{Operation: "create", Source: "project", ProjectID: "1", Name: "check", Description: "Check changes", Body: "Check."})
-	if err != nil || item.RelativeDir != ".skill/check" {
+	if err != nil || item.RelativeDir != ".skill/check" || !item.Enabled || item.Status != "active" {
 		t.Fatalf("project create=%+v err=%v", item, err)
 	}
 	entry, _, err := svc.find(ctx, "1", item.ID)

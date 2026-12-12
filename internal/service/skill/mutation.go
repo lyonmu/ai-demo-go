@@ -137,11 +137,11 @@ func (s Service) Create(ctx context.Context, req dto.CreateReq) (dto.Item, error
 	if err := publish(ctx, dest, scope, stage, req.Name); err != nil {
 		return dto.Item{}, err
 	}
-	result, _, err := s.find(ctx, req.ProjectID, dest.Entry(req.Name).ID)
+	result, snapshot, err := s.find(ctx, req.ProjectID, dest.Entry(req.Name).ID)
 	if err != nil {
 		return dto.Item{}, err
 	}
-	return dto.Item{Candidate: candidate(result), ProjectID: result.ProjectID, Status: "disabled", CanDelete: true}, nil
+	return indexEffective(snapshot).item(result), nil
 }
 
 func openDestination(ctx context.Context, projectID string, source skills.Source) (skills.Root, *os.Root, skills.Scope, error) {
@@ -193,7 +193,7 @@ func publish(ctx context.Context, dest skills.Root, scope skills.Scope, stage *o
 	if err := copyPackage(ctx, stage, target, ".", &copyQuota{}, false); err != nil {
 		return err
 	}
-	if err := setState(ctx, db.EntClient, dest.Entry(name), false); err != nil {
+	if err := setState(ctx, db.EntClient, dest.Entry(name), true); err != nil {
 		return err
 	}
 	currentInfo, err := parent.Lstat(name)

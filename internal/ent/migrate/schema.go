@@ -995,7 +995,7 @@ var (
 		{Name: "project_id", Type: field.TypeString, Size: 64, Default: ""},
 		{Name: "workspace_key", Type: field.TypeString, Size: 64, Default: ""},
 		{Name: "relative_dir", Type: field.TypeString},
-		{Name: "enabled", Type: field.TypeBool, Default: false},
+		{Name: "enabled", Type: field.TypeBool, Default: true},
 	}
 	// KaguyaSkillStateTable holds the schema information for the "kaguya_skill_state" table.
 	KaguyaSkillStateTable = &schema.Table{
