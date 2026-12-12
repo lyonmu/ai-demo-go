@@ -379,7 +379,7 @@ export function ProviderManagementPage() {
       title: '提供商',
       dataIndex: 'provider_name',
       key: 'provider_name',
-      width: 160,
+      width: 154,
       render: (value: string) => (
         <span className="inline-flex items-center gap-2 font-medium text-k-text">
           <span className="grid h-7 w-7 place-items-center rounded-lg bg-k-selected text-k-primary">
@@ -390,13 +390,13 @@ export function ProviderManagementPage() {
       ),
     },
     {
-      title: '类型', dataIndex: 'provider_type', key: 'provider_type', width: 110,
+      title: '类型', dataIndex: 'provider_type', key: 'provider_type', width: 106,
       render: (value: string) => <Tag>{value === 'opencode-go' ? 'OpenCode Go' : '标准'}</Tag>,
     },
     {
       title: '模型协议',
       key: 'model_protocols',
-      width: 148,
+      width: 138,
       render: (_, provider) => {
         const protocols = Array.from(new Set((provider.models ?? []).map(model => model.api_protocol)))
         if (!protocols.length) return <span className="text-[12px] text-k-text-subtle">—</span>
@@ -429,7 +429,7 @@ export function ProviderManagementPage() {
       title: 'API Key',
       dataIndex: 'api_key',
       key: 'api_key',
-      width: 148,
+      width: 144,
       render: (value: string, record: AIProvider) =>
         record.api_key_set ? (
           <Space size={2}>
@@ -454,7 +454,7 @@ export function ProviderManagementPage() {
       title: '模型',
       dataIndex: 'models',
       key: 'models',
-      width: 60,
+      width: 56,
       align: 'center',
       render: (models: AIModel[]) => <Tag>{models?.length ?? 0}</Tag>,
     },
@@ -464,8 +464,9 @@ export function ProviderManagementPage() {
       fixed: 'right',
       width: 194,
       render: (_, provider) => (
-        <Space size={4}>
+        <div className="flex flex-wrap items-center gap-1">
           <Button
+            className="px-1!"
             icon={<RobotOutlined />}
             onClick={() => setSelectedProviderID(provider.id)}
             size="small"
@@ -473,7 +474,7 @@ export function ProviderManagementPage() {
           >
             模型管理
           </Button>
-          <Button icon={<EditOutlined />} onClick={() => showEditProvider(provider)} size="small" type="text">
+          <Button className="px-1!" icon={<EditOutlined />} onClick={() => showEditProvider(provider)} size="small" type="text">
             编辑
           </Button>
           <Popconfirm
@@ -485,7 +486,7 @@ export function ProviderManagementPage() {
           >
             <Button aria-label={`删除提供商 ${provider.provider_name}`} danger icon={<DeleteOutlined />} size="small" type="text" />
           </Popconfirm>
-        </Space>
+        </div>
       ),
     },
   ]
@@ -637,7 +638,7 @@ export function ProviderManagementPage() {
             total: data.total,
           }}
           rowKey="id"
-          scroll={{ x: 1040 }}
+          scroll={{ x: 1012 }}
         />
       </Card>
 
