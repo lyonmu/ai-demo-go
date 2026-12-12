@@ -157,6 +157,10 @@ button:focus-visible, summary:focus-visible, [tabindex]:focus-visible { outline:
 }
 
 .ai-configuration > .ant-tabs-nav { margin: 10px 24px 0; }
+.ai-panel-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
+@media (max-width: 620px) {
+  .ai-panel-heading { flex-direction: column; align-items: flex-start; }
+}
 @media (max-width: 760px) {
   .ai-configuration > .ant-tabs-nav { margin: 7px 13px 0; }
   .ai-configuration > .ant-tabs-nav .ant-tabs-nav-wrap { overflow: visible; }

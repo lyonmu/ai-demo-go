@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { Alert, App, Button, Empty, Input, Modal, Skeleton, Space, Switch, Tag, Typography } from 'antd'
+import { Alert, App, Button, Card, Empty, Input, Modal, Skeleton, Space, Switch, Tag, Typography } from 'antd'
 import { PlusIcon } from '@phosphor-icons/react'
 import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
 import { PlusOutlined, ReloadOutlined } from '@ant-design/icons'
@@ -82,17 +82,15 @@ export function SkillManager({ projectId }: { projectId?: string }) {
   const query = search.trim().toLowerCase()
   const matches = data?.items.filter(item => `${item.name}\n${item.description}\n${item.relative_dir}`.toLowerCase().includes(query)) ?? []
 
-  return <>
-    <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-      <Input aria-label="搜索 Skill" placeholder="搜索 Skill" allowClear className="max-w-[280px]" value={search} onChange={event => setSearch(event.target.value)} />
-      <Space wrap>
-        <Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>刷新</Button>
-        <Button onClick={() => setInstall('import')}>导入</Button>
-        {projectId
-          ? <Button type="primary" icon={<PlusOutlined />} onClick={() => setInstall('create')}>新建</Button>
-          : <GlassPrimaryButton icon={<PlusIcon aria-hidden />} onClick={() => setInstall('create')}>新建</GlassPrimaryButton>}
-      </Space>
-    </div>
+  const searchField = <Input aria-label="搜索 Skill" placeholder="搜索 Skill" allowClear className={projectId ? 'max-w-[280px]' : 'max-w-[520px]'} value={search} onChange={event => setSearch(event.target.value)} />
+  const actions = <Space wrap>
+    <Button icon={<ReloadOutlined />} loading={loading} onClick={refresh}>刷新</Button>
+    <Button onClick={() => setInstall('import')}>导入</Button>
+    {projectId
+      ? <Button type="primary" icon={<PlusOutlined />} onClick={() => setInstall('create')}>新建</Button>
+      : <GlassPrimaryButton icon={<PlusIcon aria-hidden />} onClick={() => setInstall('create')}>新建</GlassPrimaryButton>}
+  </Space>
+  const list = <>
     {error && <Alert type="error" title={error} showIcon className="mb-3" />}
     {data?.diagnostics.map(item => <Alert key={item.root} type="warning" title={`${item.root} · ${item.message}`} showIcon className="mb-3" />)}
     {loading && !data && <Skeleton active />}
@@ -126,6 +124,17 @@ export function SkillManager({ projectId }: { projectId?: string }) {
       </section>
     })}
     <Typography.Text type="secondary">启停从下一轮生效。</Typography.Text>
+  </>
+  return <>
+    {projectId ? <>
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">{searchField}{actions}</div>
+      {list}
+    </> : <>
+      <div className="ai-panel-heading"><h2 className="lunar-page-title">Skill 管理</h2>{actions}</div>
+      {searchField}
+      <p className="mt-2 mb-3 text-sm text-k-text-muted">管理普通会话和项目会话共用的 Skill。</p>
+      <Card>{list}</Card>
+    </>}
     {install && <SkillInstallDialog projectId={projectId} action={install} onClose={() => setInstall(undefined)} onSaved={refresh} />}
     {detail && <Modal open title={detail.remove ? `删除 ${detail.item.name}？` : detail.item.name}
       onCancel={() => setDetail(undefined)} footer={detail.remove ? undefined : null} okText="删除" cancelText="取消"

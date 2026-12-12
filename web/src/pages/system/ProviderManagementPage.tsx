@@ -570,8 +570,8 @@ export function ProviderManagementPage() {
   ]
 
   return (
-    <div className="mx-auto w-full max-w-[1480px] px-6 pt-5 pb-8 max-[900px]:px-5 max-[620px]:px-3.5 max-[620px]:pt-5">
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+    <div className="mx-auto w-full max-w-[1480px] px-6 pt-5 pb-8 max-[620px]:px-3.5">
+      <div className="ai-panel-heading">
         <div>
           <h2 className="m-0 lunar-page-title">提供商与模型</h2>
         </div>
@@ -581,31 +581,30 @@ export function ProviderManagementPage() {
         </Space>
       </div>
 
-      <Card className="mb-3! border-k-border! bg-k-surface! shadow-none">
-        <Form
-          form={filterForm}
-          layout="vertical"
-          onFinish={(values) => setQuery({
-            page: 1,
-            pageSize: query.pageSize,
-            providerName: values.providerName?.trim() || undefined,
-          })}
-          requiredMark={false}
-        >
-          <div className="grid grid-cols-[minmax(220px,1fr)_auto] items-end gap-3.5 max-[800px]:grid-cols-1">
-            <Form.Item className="mb-0!" label="提供商名称" name="providerName">
-              <Input allowClear placeholder="搜索提供商" prefix={<SearchOutlined className="text-k-text-subtle" />} />
-            </Form.Item>
-            <Space>
-              <Button icon={<UndoOutlined />} onClick={() => {
-                filterForm.resetFields()
-                setQuery({ ...DEFAULT_PROVIDER_QUERY })
-              }}>重置</Button>
-              <Button htmlType="submit" icon={<SearchOutlined />}>查询</Button>
-            </Space>
-          </div>
-        </Form>
-      </Card>
+      <Form
+        className="mb-3!"
+        form={filterForm}
+        layout="vertical"
+        onFinish={(values) => setQuery({
+          page: 1,
+          pageSize: query.pageSize,
+          providerName: values.providerName?.trim() || undefined,
+        })}
+        requiredMark={false}
+      >
+        <div className="grid grid-cols-[minmax(220px,520px)_auto] items-end gap-3.5 max-[800px]:grid-cols-1">
+          <Form.Item className="mb-0!" name="providerName">
+            <Input allowClear aria-label="提供商名称" placeholder="搜索提供商" />
+          </Form.Item>
+          <Space>
+            <Button icon={<UndoOutlined />} onClick={() => {
+              filterForm.resetFields()
+              setQuery({ ...DEFAULT_PROVIDER_QUERY })
+            }}>重置</Button>
+            <Button htmlType="submit" icon={<SearchOutlined />}>查询</Button>
+          </Space>
+        </div>
+      </Form>
 
       {error ? <Alert className="mb-3" title="提供商加载失败" description={error} showIcon type="error" /> : null}
 

@@ -1,9 +1,8 @@
 import { SettingsTable } from '../../components/SettingsTable'
-import { ArrowClockwiseIcon } from '@phosphor-icons/react'
-import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
+import { CatalogToolbar } from './CatalogToolbar'
 import { useEffect, useState } from 'react'
-import { App, Alert, Button, Card, Descriptions, Drawer, Empty, Input, Space, Tag, Typography } from 'antd'
-import { EyeOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { App, Alert, Button, Card, Descriptions, Drawer, Empty, Space, Tag, Typography } from 'antd'
+import { EyeOutlined } from '@ant-design/icons'
 import { fetchModelCatalogPage, syncModelCatalog } from '../../features/providers/api'
 import type { ModelCatalogItem, ModelCatalogResponse } from '../../features/providers/types'
 import { fetchSystemInfo } from '../../features/system-info/api'
@@ -94,21 +93,14 @@ export function ModelCatalogPage() {
   ]
 
   return <div className="mx-auto w-full max-w-[1480px] px-6 py-5 max-[620px]:px-3.5">
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <div><h2 className="m-0 lunar-page-title">模型目录</h2><p className="mt-1 mb-0 text-sm text-k-text-muted">来自 models.dev 模型目录（models.json），已按模型去重，默认按发布日期从新到旧排列</p></div>
-      <Space wrap>
-        <Button icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(value => value + 1)}>重新加载</Button>
-        <GlassPrimaryButton icon={<ArrowClockwiseIcon aria-hidden />} loading={syncing} onClick={syncNow}>立即同步</GlassPrimaryButton>
-      </Space>
-    </div>
+    <CatalogToolbar title="模型目录" description="来自 models.dev 模型目录（models.json），已按模型去重，默认按发布日期从新到旧排列"
+      placeholder="搜索模型名称、标识、提供商、系列或描述" keyword={draftKeyword} onChange={setDraftKeyword} onSearch={search}
+      loading={loading} syncing={syncing} onReload={() => setRevision(value => value + 1)} onSync={syncNow} />
     {error && <Alert type="error" title={error} showIcon className="mb-3" action={<Button onClick={() => setRevision(value => value + 1)}>重试</Button>} />}
     <Card styles={{ body: { padding: 16 } }}>
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <Input.Search aria-label="检索模型目录" allowClear className="max-w-[520px]" enterButton={<SearchOutlined />} placeholder="搜索模型名称、标识、提供商、系列或描述" value={draftKeyword} onChange={event => setDraftKeyword(event.target.value)} onSearch={search} />
-        <div className="min-w-0 text-right text-xs text-k-text-muted">
-          <div className="max-w-[620px] truncate" title={info?.model_sync_url}>来源：{info?.model_sync_url ?? '—'}</div>
-          <div>共 {catalog.total.toLocaleString()} 项 · 最近同步：{formatTime(info?.model_sync_last_success_at)}</div>
-        </div>
+      <div className="mb-4 flex flex-wrap justify-between gap-2 text-xs text-k-text-muted">
+        <div className="max-w-full truncate" title={info?.model_sync_url}>来源：{info?.model_sync_url ?? '—'}</div>
+        <div>共 {catalog.total.toLocaleString()} 项 · 最近同步：{formatTime(info?.model_sync_last_success_at)}</div>
       </div>
       <SettingsTable<ModelCatalogItem>
         columns={columns}

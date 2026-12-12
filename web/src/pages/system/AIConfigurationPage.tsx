@@ -36,41 +36,40 @@ const SkillManagementPanel = lazy(() =>
 
 export function AIConfigurationPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="p-8 text-center">
-          <Spin />
-        </div>
-      }
-    >
-      <Tabs
-        className="ai-configuration mx-auto w-full max-w-[1180px]"
-        destroyOnHidden
-        items={[
-          {
-            key: "providers",
-            label: "提供商与模型",
-            children: <ProviderManagementPage />,
-          },
-          { key: "mcp", label: "MCP 管理", children: <MCPManagementPanel /> },
-          {
-            key: "web-search",
-            label: "联网搜索管理",
-            children: <WebSearchManagementPanel />,
-          },
-          {
-            key: "provider-catalog",
-            label: "提供商目录",
-            children: <ProviderCatalogPage />,
-          },
-          {
-            key: "model-catalog",
-            label: "模型目录",
-            children: <ModelCatalogPage />,
-          },
-          { key: "skills", label: "Skill 管理", children: <SkillManagementPanel /> },
-        ]}
-      />
-    </Suspense>
+    <Tabs
+      className="ai-configuration mx-auto w-full max-w-[1180px]"
+      destroyOnHidden
+      items={[
+        {
+          key: "providers",
+          label: "提供商与模型",
+          children: <ProviderManagementPage />,
+        },
+        { key: "mcp", label: "MCP 管理", children: <MCPManagementPanel /> },
+        {
+          key: "web-search",
+          label: "联网搜索管理",
+          children: <WebSearchManagementPanel />,
+        },
+        {
+          key: "provider-catalog",
+          label: "提供商目录",
+          children: <ProviderCatalogPage />,
+        },
+        {
+          key: "model-catalog",
+          label: "模型目录",
+          children: <ModelCatalogPage />,
+        },
+        { key: "skills", label: "Skill 管理", children: <SkillManagementPanel /> },
+      ].map(({ children, ...tab }) => ({
+        ...tab,
+        children: (
+          <Suspense fallback={<div className="p-8 text-center"><Spin /></div>}>
+            {children}
+          </Suspense>
+        ),
+      }))}
+    />
   );
 }

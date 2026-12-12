@@ -45,8 +45,8 @@ export function WebSearchManagementPanel() {
     }
   }
 
-  return <div className="mx-auto w-full max-w-[1480px] px-6 pt-4 pb-8 max-[620px]:px-3.5">
-    <h2 className="mb-4 lunar-page-title">联网搜索管理</h2>
+  return <div className="mx-auto w-full max-w-[1480px] px-6 pt-5 pb-8 max-[620px]:px-3.5">
+    <h2 className="mb-4 lunar-page-title flex min-h-10 items-center max-[620px]:min-h-0">联网搜索管理</h2>
     <Card title="DeepSeek" className="max-w-[720px]">
       <Typography.Paragraph type="secondary">为支持工具调用的聊天模型提供网页搜索（web_search）和网页抓取（web_fetch）。两个接口分别按成功且有结果的请求计费。</Typography.Paragraph>
       {loadError ? <Alert type="error" title={loadError} showIcon action={<Button onClick={() => { setLoadError(''); setRevision(value => value + 1) }}>重试</Button>} /> : !config && <Spin />}

@@ -1,19 +1,12 @@
-import { ArrowClockwiseIcon } from '@phosphor-icons/react'
-import { GlassPrimaryButton } from '../../components/GlassPrimaryButton'
+import { CatalogToolbar } from './CatalogToolbar'
 import { useEffect, useState } from 'react'
-import {
-  LinkOutlined,
-  ReloadOutlined,
-  SearchOutlined,
-} from '@ant-design/icons'
+import { LinkOutlined } from '@ant-design/icons'
 import {
   Alert,
   App,
   Button,
   Empty,
-  Input,
   Pagination,
-  Space,
   Spin,
   Tooltip,
   Typography,
@@ -83,31 +76,10 @@ export function ProviderCatalogPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1480px] px-6 py-5 max-[620px]:px-3.5">
-      <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-        <div>
-          <h2 className="m-0 lunar-page-title">提供商目录</h2>
-          <p className="mt-1 mb-0 text-sm text-k-text-muted">
-            来自 models.dev 的提供商目录（api.json），按名称 A→Z 排列；新增提供商请在「提供商与模型」中搜索添加
-          </p>
-        </div>
-        <Space wrap>
-          <Button icon={<ReloadOutlined />} loading={loading} onClick={() => setRevision(value => value + 1)}>重新加载</Button>
-          <GlassPrimaryButton icon={<ArrowClockwiseIcon aria-hidden />} loading={syncing} onClick={syncNow}>立即同步</GlassPrimaryButton>
-        </Space>
-      </div>
-
+      <CatalogToolbar title="提供商目录" description="来自 models.dev 的提供商目录（api.json），按名称 A→Z 排列；新增提供商请在「提供商与模型」中搜索添加"
+        placeholder="搜索提供商名称、标识、包名或 API 地址" keyword={draftKeyword} onChange={setDraftKeyword} onSearch={search}
+        loading={loading} syncing={syncing} onReload={() => setRevision(value => value + 1)} onSync={syncNow} />
       {error ? <Alert className="mb-3" showIcon type="error" title={error} action={<Button onClick={() => setRevision(value => value + 1)}>重试</Button>} /> : null}
-
-      <Input.Search
-        allowClear
-        aria-label="检索提供商目录"
-        className="mb-3 max-w-[520px]"
-        enterButton={<SearchOutlined />}
-        onChange={event => setDraftKeyword(event.target.value)}
-        onSearch={search}
-        placeholder="搜索提供商名称、标识、包名或 API 地址"
-        value={draftKeyword}
-      />
 
       <div className="overflow-hidden rounded-xl border border-k-border bg-k-surface">
         <Spin spinning={loading}>
