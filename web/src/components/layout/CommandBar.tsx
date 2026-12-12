@@ -22,6 +22,9 @@ export function CommandBar({ children, onRefresh, loading, refreshLabel = '刷�
         : <div className="command-brand">{brand}</div>}
     </div>
     {(navigation || onRefresh) && <GlassButtonGroup aria-label="快捷操作" size="sm" material="clear" tint={0.9} tempo="quick" className="command-actions">
+      {onRefresh && <GlassButtonGroupItem aria-label={refreshLabel} title={refreshLabel} disabled={loading} aria-busy={loading} onClick={onRefresh}>
+        <ArrowClockwiseIcon aria-hidden className={loading ? 'motion-safe:animate-spin' : undefined} />
+      </GlassButtonGroupItem>}
       {navigation && !navigation.collapsed && <>
         <GlassButtonGroupItem aria-label="对话管理" title="对话管理" aria-pressed={navigation.isChat} onClick={navigation.onChat}><ChatCircleDotsIcon aria-hidden /></GlassButtonGroupItem>
         <GlassButtonGroupItem aria-label="偏好与配置" title="偏好与配置" aria-pressed={!navigation.isChat} onClick={navigation.onSettings}><GearSixIcon aria-hidden /></GlassButtonGroupItem>
@@ -30,9 +33,6 @@ export function CommandBar({ children, onRefresh, loading, refreshLabel = '刷�
           {navigation.isDark ? <SunIcon aria-hidden /> : <MoonIcon aria-hidden />}
         </GlassButtonGroupItem>
       </>}
-      {onRefresh && <GlassButtonGroupItem aria-label={refreshLabel} title={refreshLabel} disabled={loading} aria-busy={loading} onClick={onRefresh}>
-        <ArrowClockwiseIcon aria-hidden className={loading ? 'motion-safe:animate-spin' : undefined} />
-      </GlassButtonGroupItem>}
       {navigation && <GlassButtonGroupItem aria-label={collapseLabel} title={collapseLabel} aria-expanded={!navigation.collapsed} onClick={navigation.toggleCollapsed}>
         {navigation.collapsed ? <ListIcon aria-hidden /> : <CaretLeftIcon aria-hidden />}
       </GlassButtonGroupItem>}
