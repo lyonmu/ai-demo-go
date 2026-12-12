@@ -1,6 +1,6 @@
-import { createContext, type ReactNode } from 'react'
+import { createContext } from 'react'
 
-export const BottomActionsContext = createContext<{
+export const CommandBarContext = createContext<{
   isDark: boolean
   isChat: boolean
   collapsed: boolean
@@ -8,5 +8,4 @@ export const BottomActionsContext = createContext<{
   onChat: () => void
   onSettings: () => void
   onToggleColorMode: () => void
-  avatar: ReactNode
-} | null>(null)
+} | undefined>(undefined)

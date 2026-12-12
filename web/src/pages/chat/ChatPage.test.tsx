@@ -7,6 +7,7 @@ const dom = new Window({ url: 'http://localhost' })
 const globals = {
   window: dom, document: dom.document, navigator: dom.navigator,
   HTMLElement: dom.HTMLElement, Element: dom.Element, Node: dom.Node,
+  HTMLFieldSetElement: dom.HTMLFieldSetElement, HTMLButtonElement: dom.HTMLButtonElement,
   HTMLBodyElement: dom.HTMLBodyElement, HTMLHtmlElement: dom.HTMLHtmlElement,
   SVGElement: dom.SVGElement, ShadowRoot: dom.ShadowRoot,
   MutationObserver: dom.MutationObserver, ResizeObserver: dom.ResizeObserver,
@@ -115,21 +116,23 @@ it('groups navigation with refresh and keeps it accessible after collapsing the 
   assert.equal(view.container.querySelector('.ant-layout-sider'), null)
   assert.equal(view.queryByLabelText('Console ready'), null)
   assert.equal(view.queryByText('K'), null)
-  const footer = within(view.container.querySelector('.chat-sidebar-footer')! as HTMLElement)
-  for (const name of ['Kaguya', '对话管理', '偏好与配置', '切换颜色模式', '刷新列表']) assert.ok(footer.getByRole('button', { name }))
-  fireEvent.click(footer.getByLabelText('偏好与配置'))
+  const commands = within(view.getByRole('toolbar', { name: '快捷操作' }))
+  assert.ok(view.getByRole('button', { name: 'Kaguya · 返回对话' }))
+  for (const name of ['对话管理', '偏好与配置', '切换颜色模式', '刷新列表']) assert.ok(commands.getByRole('button', { name }))
+  fireEvent.click(commands.getByLabelText('偏好与配置'))
   assert.equal(page, 'ai-providers')
-  fireEvent.click(footer.getByLabelText('切换颜色模式'))
+  fireEvent.click(commands.getByLabelText('切换颜色模式'))
   assert.equal(toggles, 1)
-  fireEvent.click(footer.getByLabelText('收起快捷操作'))
-  assert.equal(footer.queryByLabelText('刷新列表'), null)
-  assert.equal(footer.getByLabelText('展开快捷操作').getAttribute('aria-expanded'), 'false')
+  fireEvent.click(commands.getByLabelText('收起快捷操作'))
+  assert.equal(commands.queryByLabelText('偏好与配置'), null)
+  assert.ok(commands.getByLabelText('刷新列表'))
+  assert.equal(commands.getByLabelText('展开快捷操作').getAttribute('aria-expanded'), 'false')
   fireEvent.click(view.getByLabelText('收起会话列表'))
-  const bottom = within(view.container.querySelector('.chat-bottom-actions')! as HTMLElement)
-  fireEvent.click(bottom.getByLabelText('展开快捷操作'))
-  fireEvent.click(bottom.getByLabelText('对话管理'))
+  assert.equal(view.container.querySelector('.chat-sidebar'), null)
+  fireEvent.click(commands.getByLabelText('展开快捷操作'))
+  fireEvent.click(commands.getByLabelText('对话管理'))
   assert.equal(page, 'chat')
-  await waitFor(() => assert.equal(bottom.getByLabelText('刷新列表').hasAttribute('disabled'), false))
+  await waitFor(() => assert.equal(commands.getByLabelText('刷新列表').hasAttribute('disabled'), false))
 })
 
 it('opens the next saved conversation after deleting the current one and falls back at the end', async () => {
@@ -342,7 +345,7 @@ it('shows one dash per message page and synchronizes the selected page', () => {
 it('opens AI providers when entering system settings', () => {
   let page = ''
   const view = render(<AppLayout colorMode="light" currentPage="system-info" onPageChange={value => { page = value }} onToggleColorMode={() => {}} />)
-  fireEvent.click(view.getByLabelText('偏好与配置'))
+  fireEvent.click(view.getByRole('button', { name: '偏好与配置' }))
   assert.equal(page, 'ai-providers')
 })
 
@@ -382,8 +385,7 @@ it('runs two conversations through assistant-ui and retains them across system n
   await act(async () => { streams[0].emit('start'); streams[1].emit('start'); streams[0].emit('delta', 'first answer'); streams[1].emit('delta', 'second answer') })
   assert.ok(view.getByText('second answer'))
   assert.equal(view.queryByText('first answer'), null)
-  const footer = within(view.container.querySelector('.chat-sidebar-footer')! as HTMLElement)
-  fireEvent.click(footer.getByLabelText('偏好与配置'))
+  fireEvent.click(view.getByRole('button', { name: '偏好与配置' }))
   assert.ok(view.getByText('配置页面'))
   assert.ok(streams.every(stream => !stream.signal.aborted))
   await act(async () => { streams[0].emit('done') })

@@ -1,7 +1,7 @@
 import { MEMORY_ENABLED } from '../../app/features'
 import { Suspense, lazy, useCallback, useEffect, useRef, useState } from 'react'
 import { App, Alert, Button, Drawer, Dropdown, Input, Modal, Popover, Segmented, Spin, Tooltip } from 'antd'
-import { AppstoreOutlined, CodeOutlined, DeleteOutlined, EditOutlined, MenuOutlined, MessageOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
+import { AppstoreOutlined, CodeOutlined, DeleteOutlined, EditOutlined, MessageOutlined, MoreOutlined, PlusOutlined, ReloadOutlined, SearchOutlined } from '@ant-design/icons'
 import { useConversations } from '../../features/chat/useConversations'
 import { useConversationActions } from '../../features/chat/useConversationActions'
 import { useWorkspaceChat } from '../../features/chat/chatContext'
@@ -11,12 +11,12 @@ import { MessageList } from '../../features/chat/components/MessageList'
 import { AssistantThread } from '../../features/chat/components/AssistantThread'
 import { Composer } from '../../features/chat/components/Composer'
 import { ApprovalCard } from '../../features/chat/components/ApprovalCard'
-import { BottomActions } from '../../components/layout/BottomActions'
+import { CommandBar } from '../../components/layout/CommandBar'
+import { FolderIcon, ListIcon, SidebarSimpleIcon } from '@phosphor-icons/react'
 import { ProjectPanel } from '../../features/project/ProjectPanel'
 import type { Project } from '../../features/project/api'
 import { fetchProject } from '../../features/project/api'
 import type { ConversationTarget, Reference, TitleJobStatus } from '../../features/chat/types'
-import { kaguyaAvatar } from '../../assets/avatars'
 import './chat.css'
 
 // 代码浏览器连同 diff 视图库只在打开时加载，避免进入主包。
@@ -135,13 +135,19 @@ export function ChatPage() {
       <button className={`chat-session ${item.key === chat.sessionKey ? 'active' : ''}`} disabled={saving} onClick={() => selectLocal(item)}><span className="chat-session-title"><MessageOutlined className="session-icon" aria-hidden="true" /><span className="chat-session-text">{item.streaming ? '◌ ' : ''}{item.title}</span></span><span className="chat-session-meta">{item.streaming ? '正在运行' : item.draft ? '草稿' : '查看结果'}{item.projectId ? ' · 项目' : ''}</span></button>
       {item.id && <ConversationRowMenu title={item.title} disabled={saving || item.streaming} onRemove={() => removeFromWorkspace(item.id, item.projectId)} />}
     </div>)}</div>}
-    <div className="chat-sidebar-footer"><BottomActions onRefresh={sessions.refresh} loading={sessions.loading} /></div>
   </div>
-  return <div className="chat-workspace">
+  return <div className="chat-page">
+    <CommandBar onRefresh={sessions.refresh} loading={sessions.loading}>
+      <Button className="command-desktop-toggle" type="text" aria-label={sidebarCollapsed ? '展开会话列表' : '收起会话列表'} aria-expanded={!sidebarCollapsed}
+        icon={<SidebarSimpleIcon aria-hidden />} onClick={() => setSidebarCollapsed(value => !value)} />
+      <Button className="command-mobile-toggle" type="text" aria-label="打开会话列表" aria-expanded={showSidebar}
+        icon={<ListIcon aria-hidden />} onClick={() => setShowSidebar(true)} />
+    </CommandBar>
+    <div className="chat-workspace">
     {!sidebarCollapsed && <aside className="chat-sidebar">{sidebar}</aside>}
     <Drawer title="对话管理" placement="left" open={showSidebar} onClose={() => setShowSidebar(false)} styles={{ body: { padding: 0 } }}>{sidebar}</Drawer>
     <section className="chat-main">
-      <header className="chat-header"><div className="chat-header-title"><Button className="chat-desktop-menu" type="text" aria-label={sidebarCollapsed ? '展开会话列表' : '收起会话列表'} aria-expanded={!sidebarCollapsed} icon={<MenuOutlined />} onClick={() => setSidebarCollapsed(value => !value)} /><Button className="chat-mobile-menu" type="text" aria-label="打开会话列表" icon={<MenuOutlined />} onClick={() => setShowSidebar(true)} /><img className="chat-header-avatar" {...kaguyaAvatar} alt="Kaguya" width={26} height={26} /><h1>{chat.conversation?.title || (project ? `${project.name} · 新对话` : '新对话')}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
+      <header className="chat-header"><div className="chat-header-title">{project && <span className="chat-project-crumb"><FolderIcon aria-hidden />{project.name}</span>}<h1>{chat.conversation?.title || (project ? `${project.name} · 新对话` : '新对话')}</h1>{chat.streaming && <span className="chat-pill is-running" role="status">正在生成</span>}{chat.conversation?.title === '新对话' && chat.conversation.title_job_status && <span className="chat-pill" role="status">{titleJobLabels[chat.conversation.title_job_status]}</span>}{MEMORY_ENABLED && (chat.conversation?.memory_refs?.items.length ?? 0) > 0 && <Popover trigger="click" placement="bottom" title="本轮记忆目录" content={<div className="chat-memory-directory"><p>模型获得的标题与说明。正文是否读取，请查看 memory_read 执行记录。</p><ul>{chat.conversation!.memory_refs!.items.map(item => <li key={item.page_id}><strong>{item.deleted ? '已删除的记忆' : item.title}</strong><small>v{item.version}{item.deleted ? ' · 已删除' : ''}</small></li>)}</ul></div>}><Button type="text" className="chat-memory-trigger">本轮提供 {chat.conversation!.memory_refs!.items.length} 条记忆目录</Button></Popover>}</div>
         <div className="chat-header-actions">
           {activeProjectId && <Tooltip title="项目 Skill"><Button type="text" aria-label="项目 Skill" aria-haspopup="dialog"
             icon={<AppstoreOutlined />} onClick={() => setSkillProject(activeProjectId)} /></Tooltip>}
@@ -180,8 +186,8 @@ export function ChatPage() {
       <Composer projectId={chat.conversation ? chat.conversation.project_id ?? undefined : chat.projectId ?? (view === "项目" ? project?.id : undefined)} conversationId={chat.conversation?.id} turnCount={chat.conversation?.turn_count} modelId={modelId} onModelChange={setModelId} value={draft} onChange={setDraft} references={references} onReferencesChange={setReferences} skillSelections={chat.skillSelections} skillSelectionRejected={chat.skillSelectionRejected}
         onSkillSelectionsChange={items => chat.setSkillSelections(items, activeProjectId ?? undefined)} permissionMode={chat.permissionMode} onPermissionChange={changePermission} streaming={chat.streaming} disabled={!showConversations || chat.loading || saving || (!!chat.id && !chat.conversation && !chat.turns.length)} />
       </AssistantThread>
-      {!showSidebar && <div className={sidebarCollapsed ? 'chat-bottom-actions' : 'chat-bottom-actions chat-bottom-actions-mobile'}><BottomActions onRefresh={sessions.refresh} loading={sessions.loading} /></div>}
     </section>
+    </div>
     <Modal title="重命名对话" open={renaming} confirmLoading={saving} onCancel={() => setRenaming(false)} onOk={() => void update({ title: title.trim() })} okButtonProps={{ disabled: !title.trim() }}><Input aria-label="对话标题" value={title} maxLength={200} onChange={event => setTitle(event.target.value)} /></Modal>
     {skillProject && skillProject === activeProjectId && <Suspense fallback={null}>
       <ProjectSkillsDrawer key={skillProject} projectId={skillProject} projectName={project?.name} onClose={() => setSkillProject(undefined)} />

@@ -56,6 +56,17 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             {
+              // 玻璃渲染与交互原语独立缓存，避免推高聊天入口 chunk 的体积。
+              name: 'vendor-liquid-glass',
+              test: /(?:[\\/]components[\\/]liquid-glass|[\\/]node_modules[\\/]@ui-sdk)[\\/]/,
+              includeDependenciesRecursively: false,
+            },
+            {
+              name: 'vendor-icons',
+              test: /[\\/]node_modules[\\/](?:@phosphor-icons|@ant-design[\\/]icons(?:-svg)?)[\\/]/,
+              includeDependenciesRecursively: false,
+            },
+            {
               // 高亮语言集与 lowlight 适配层被 diff 引擎和文件查看器共享；
               // 单独成包以避免 vendor-diff-view 反向依赖应用入口 chunk 形成循环。
               name: 'code-highlight',
