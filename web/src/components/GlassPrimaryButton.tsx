@@ -7,5 +7,5 @@ type Props = Omit<ComponentProps<typeof GlassButton>, 'material'> & { loading?: 
 export function GlassPrimaryButton({ loading, disabled, icon, className = '', ...props }: Props) {
   return <GlassButton {...props} material="tinted" iconPosition="start" disabled={disabled || loading}
     aria-busy={loading} icon={loading ? <CircleNotchIcon aria-hidden className="motion-safe:animate-spin" /> : icon}
-    className={`bg-k-glass-action text-white ${className}`} />
+    className={`k-glass-primary bg-k-glass-action ${className}`} />
 }

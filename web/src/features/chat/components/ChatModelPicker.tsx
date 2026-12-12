@@ -1,5 +1,5 @@
-import { useMemo, useState } from 'react'
-import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { useMemo, useRef, useState } from 'react'
+import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon, XIcon } from '@phosphor-icons/react'
 import { GlassPopover, GlassPopoverClose, GlassPopoverContent, GlassPopoverTitle, GlassPopoverTrigger } from '../../../components/liquid-glass/glass-popover'
 import { groupModelLabels } from '../../providers/modelLabels'
 import type { ModelLabelOption } from '../../providers/types'
@@ -13,6 +13,7 @@ export function ChatModelPicker({ models, value, onChange, disabled, loading }: 
 }) {
   const [query, setQuery] = useState('')
   const [providerId, setProviderId] = useState<string>()
+  const searchInput = useRef<HTMLInputElement>(null)
   const defaultModel = models.find(model => model.is_default)
   const currentModel = value ? models.find(model => model.value === value) : defaultModel
   const groups = useMemo(() => groupModelLabels(models), [models])
@@ -31,11 +32,16 @@ export function ChatModelPicker({ models, value, onChange, disabled, loading }: 
     <GlassPopoverTrigger className="chat-model-trigger max-w-[240px] text-k-text" aria-label="对话模型" aria-busy={loading} disabled={disabled || loading} title={label}>
       <span className="chat-model-trigger-label">{label}</span><CaretDownIcon aria-hidden />
     </GlassPopoverTrigger>
-    <GlassPopoverContent className="chat-model-picker w-[400px]" side="top" align="end" over="edge">
-      <GlassPopoverTitle>对话模型</GlassPopoverTitle>
+    <GlassPopoverContent className="chat-model-picker w-[400px]" over="edge" side="top" align="end" sideOffset={8} initialFocus={() => searchInput.current}>
+      <div className="chat-model-picker-header">
+        <GlassPopoverTitle>对话模型</GlassPopoverTitle>
+        <GlassPopoverClose className="chat-model-close" aria-label="关闭模型选择" title="关闭">
+          <XIcon aria-hidden />
+        </GlassPopoverClose>
+      </div>
       <label className="chat-model-search">
         <MagnifyingGlassIcon aria-hidden />
-        <input value={query} onChange={event => setQuery(event.target.value)} aria-label="搜索对话模型" placeholder="搜索提供商、模型名称或标识" />
+        <input ref={searchInput} value={query} onChange={event => setQuery(event.target.value)} aria-label="搜索对话模型" placeholder="搜索提供商、模型名称或标识" />
       </label>
       {currentGroup ? <div className="chat-model-columns">
         <div className="chat-model-list" role="group" aria-label="提供商">
@@ -53,7 +59,6 @@ export function ChatModelPicker({ models, value, onChange, disabled, loading }: 
           </GlassPopoverClose>)}
         </div>
       </div> : <p className="chat-muted px-1" role="status">{models.length ? '未找到模型' : '暂无可用模型'}</p>}
-      <GlassPopoverClose>关闭</GlassPopoverClose>
     </GlassPopoverContent>
   </GlassPopover>
 }

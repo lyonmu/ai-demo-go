@@ -165,7 +165,7 @@ export function Composer({ projectId, conversationId, turnCount, modelId, onMode
             ) : (
               <Tooltip title="Enter 发送，Shift + Enter 换行。AI 内容可能有误，请核实重要信息。">
                 <span><ComposerPrimitive.Send asChild disabled={!value.trim() || disabled}>
-                  <GlassButton aria-label="发送消息" material="tinted" size="lg" className="w-12 bg-k-glass-action px-0! text-white"
+                  <GlassButton aria-label="发送消息" material="tinted" size="lg" className="k-glass-primary w-12 bg-k-glass-action px-0!"
                     icon={<ArrowUpIcon aria-hidden />} />
                 </ComposerPrimitive.Send></span>
               </Tooltip>
